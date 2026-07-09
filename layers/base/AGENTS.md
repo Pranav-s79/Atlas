@@ -35,6 +35,12 @@ under `[agents]` in `.codex/config.toml`) can read but never edit.
 Instruction and skill files have hard size limits. Summarize noisy tool output
 with `.atlas/scripts/summarize_*` before reading it into context.
 
+## Continuity
+Do not rely on chat memory; repo artifacts are the handoff. Starting: run
+`atlas context` — it embeds the latest handoff and the definition of done.
+Ending: `atlas evidence . --task "<task>" --agent "Codex"` (writes a session
+record), then `atlas handoff . --note "<what you did>"`.
+
 ## Verify the setup
 Run `python .atlas/evals/verify.py` (or `atlas verify`). See `docs/atlas/`.
 

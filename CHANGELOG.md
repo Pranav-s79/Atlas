@@ -3,6 +3,135 @@
 All notable changes to Atlas are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] — v0.7
+
+Evidence-auditor hardening. Verification labels are factual: Atlas never
+calls work verified unless captured, recognizable test output supports every
+test-map requirement.
+
+### Added
+- Four explicit verification statuses in the evidence artifact and derived
+  session record: `verified`, `partially_verified`, `not_verified`, and
+  `missing_evidence`.
+- Deterministic test-runner detection for pytest, npm/Jest, Go, and Cargo
+  output. Suggested tests are now reported as missing unless their matching
+  runner is recognized in captured output.
+- `atlas evidence --claim` for four fixed factual claims. Unsupported claims
+  are reported deterministically; free-text claim analysis is deliberately
+  deferred because it would be fuzzy.
+- `tests/test_evidence_auditor.sh`, wired into CI: status transitions,
+  unsupported claims, renamed paths, and paths containing spaces.
+
+### Changed
+- Changed-file classification reads NUL-delimited Git porcelain records, so
+  rename destinations and paths with spaces are preserved accurately.
+- Evidence now has separate Verification status, Missing evidence, Policy
+  warnings, and Declared factual claims sections. Handoffs carry the missing
+  evidence forward.
+
+## [Unreleased] — v0.6
+
+AgentLab seed: validation fixtures inside the ordinary test suite (no
+agentlab/ product folder). Validates ATLAS behavior, not agent intelligence.
+
+### Added
+- `tests/test_fixture_scenarios.sh` (wired into CI): missing-test (evidence
+  + session record + handoff must all surface the missing suggested test),
+  risky-file (risk=high surfaced end to end), malicious-instruction-file
+  (a hostile AGENTS.md cannot defeat the deterministic guard or the gate).
+
+### Deferred
+- unsupported-claim fixture: needs the v0.7 deterministic unsupported-claim
+  checks to exist first.
+- scope-creep fixture with true task-vs-diff comparison: needs a
+  declared-scope input that does not exist yet (see
+  docs/arx/future-agentlab.md).
+
+## [Unreleased] — v0.5
+
+Codex portability, docs-first. No new core code — the core was already
+agent-agnostic; what was missing was workflow documentation.
+
+### Added
+- `docs/atlas/codex-workflow.md` and `docs/atlas/claude-workflow.md`:
+  end-to-end session workflows (setup, cold-start kickoff prompt templates,
+  session-end evidence + handoff), the Codex trust-mode limitation stated
+  plainly, and the known Claude/Codex asymmetries listed.
+
+### Decided (not built)
+- No `atlas doctor --agents` flag: the expected-files check already
+  validates both agents' config presence, and adding speculative CLI
+  surface contradicts the keep-it-boring rule. Revisit only if a real gap
+  appears.
+
+## [Unreleased] — v0.4
+
+Maintenance and repo hygiene on top of the v0.3 continuity core. No new
+architecture, no hooks, no dashboards.
+
+### Added
+- **`atlas update [DIR]`**: a strictly READ-ONLY reconciliation report —
+  installed base-layer version vs the source layer, files a reinstall would
+  add, files that differ (and would be overwritten with a backup). Exit 0 =
+  up to date, 1 = differences found, 2 = error. Applying remains exactly
+  `atlas install`, which backs up every overwritten file.
+- **Doctor checks (warning-only, do not affect the score)**: session
+  records must parse with a supported schemaVersion; `.atlas/handoff/
+  latest.md` must respect its 80-line cap. Doctor's expected-scripts list
+  now includes all v0.3 scripts.
+- `tests/test_update_check.sh`, wired into CI.
+
+### Fixed
+- `atlas update` file listing uses forward slashes on Windows.
+
+## [Unreleased] — v0.3
+
+The continuity core: Claude <-> Codex handoff through repo-local artifacts.
+No hooks, no telemetry, no daemons, no dashboards, no new profiles, no MCP.
+Atlas still does not run Claude Code or Codex itself.
+
+### Added
+- **Derived session records**: every `atlas evidence` run also writes an
+  append-only `.atlas/sessions/<timestamp>.json` (schema `0.1` — nested
+  git/task/agent/tests/evidence/handoff objects), derived purely from git +
+  governance state plus the new optional `--task` / `--agent` strings.
+  Never contains secrets, transcripts, or scores. Failure to write the
+  record warns but never fails the evidence run.
+- **`atlas handoff [DIR] [--note TEXT] [--out PATH]`**: writes
+  `.atlas/handoff/latest.md` — a compact (hard cap 80 lines), agent-neutral
+  continuation summary generated from the newest session record + rules.yml:
+  task, agent, completed note, files changed with risk tiers, evidence
+  status, missing evidence, known risks, next recommended task, do-not-do
+  list, read-first list, useful commands, and a paste-ready continuation
+  prompt. Exits 0 with a clear stub on a repo with no sessions yet.
+- **Dossier hardening** (`atlas context`): now surfaces the repo's
+  `doneDefinition` from rules.yml (previously unread), embeds the first 20
+  non-blank lines of the latest handoff, and ends with an explicit
+  "Deliberately excluded from this pack" section. Line cap raised
+  120 -> 150.
+- **Continuity wiring**: CLAUDE.md/AGENTS.md gained a short Continuity
+  section; the evidence-gate skill now ends with writing the handoff;
+  `docs/atlas/continuity.md` documents the full Claude <-> Codex flow and
+  the Codex trust-mode limitation honestly.
+- **`atlas_common.py`**: shared git/governance helpers extracted from
+  atlas_evidence/atlas_context (guard deliberately stays self-contained).
+- Three new test scripts (`tests/test_sessions.sh`, `tests/test_handoff.sh`,
+  `tests/test_continuity_coldstart.sh`) wired into CI on both OSes;
+  `tests/test_context_and_evidence.sh` extended for the new Dossier
+  sections.
+
+### Fixed
+- Latent v0.2 bug: `git status --porcelain` output was `.strip()`ed, which
+  removed the significant leading space from the FIRST status line and
+  mangled that file's parsed path by one character (e.g. `app.py` ->
+  `pp.py`) in changed-file lists. Now `rstrip()` only.
+
+### Changed
+- `layers/base/manifest.json` bumped to `0.3.0`; lists the two new scripts
+  and the sessions/handoff directories.
+- `rules.yml`'s `doneDefinition` block is now actually consumed by
+  `atlas context` (it previously referenced behavior that did not exist).
+
 ## [Unreleased] — v0.2
 
 Implements the Atlas rules/evidence core. No new profiles, no MCP, no API

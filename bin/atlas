@@ -10,7 +10,12 @@
 #   atlas audit [DIR]                             print what is installed + guard
 #   atlas doctor [DIR]                            human-readable readiness report
 #   atlas context [DIR] [--task T] [--out PATH]   generate an agent context pack
-#   atlas evidence [DIR] [--command C] [--out P]  generate the evidence artifact
+#   atlas evidence [DIR] [--command C] [--task T] [--agent A] [--claim C] [--out P]
+#                                                 generate the evidence artifact
+#                                                 + a derived session record
+#   atlas handoff [DIR] [--note TEXT] [--out P]   write the next-agent handoff
+#   atlas update [DIR]                            READ-ONLY report: what a
+#                                                 reinstall would add/overwrite
 set -eu
 
 # Resolve the Atlas source root (parent of this script's dir).
@@ -142,10 +147,16 @@ cmd_context() {
 cmd_evidence() {
   target="$(pwd)"
   command=""
+  task=""
+  agent=""
+  claims=""
   out=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --command) command="${2:-}"; shift 2 ;;
+      --task) task="${2:-}"; shift 2 ;;
+      --agent) agent="${2:-}"; shift 2 ;;
+      --claim) claims="$claims ${2:-}"; shift 2 ;;
       --out) out="${2:-}"; shift 2 ;;
       -*) die "unknown evidence arg: $1" ;;
       *) target="$1"; shift ;;
@@ -153,8 +164,36 @@ cmd_evidence() {
   done
   set -- "$target"
   [ -n "$command" ] && set -- "$@" --command "$command"
+  [ -n "$task" ] && set -- "$@" --task "$task"
+  [ -n "$agent" ] && set -- "$@" --agent "$agent"
+  for claim in $claims; do
+    set -- "$@" --claim "$claim"
+  done
   [ -n "$out" ] && set -- "$@" --out "$out"
   "$PY" "$BASE_LAYER/.atlas/scripts/atlas_evidence.py" "$@"
+}
+
+cmd_handoff() {
+  target="$(pwd)"
+  note=""
+  out=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --note) note="${2:-}"; shift 2 ;;
+      --out) out="${2:-}"; shift 2 ;;
+      -*) die "unknown handoff arg: $1" ;;
+      *) target="$1"; shift ;;
+    esac
+  done
+  set -- "$target"
+  [ -n "$note" ] && set -- "$@" --note "$note"
+  [ -n "$out" ] && set -- "$@" --out "$out"
+  "$PY" "$BASE_LAYER/.atlas/scripts/atlas_handoff.py" "$@"
+}
+
+cmd_update() {
+  target="${1:-$(pwd)}"
+  "$PY" "$BASE_LAYER/.atlas/scripts/atlas_update.py" --source "$BASE_LAYER" "$target"
 }
 
 cmd_install() {
@@ -183,8 +222,10 @@ main() {
     doctor)   cmd_doctor "$@" ;;
     context)  cmd_context "$@" ;;
     evidence) cmd_evidence "$@" ;;
+    handoff)  cmd_handoff "$@" ;;
+    update)   cmd_update "$@" ;;
     -h|--help|help)
-      echo "usage: atlas {install --recipe base|verify|list|audit|doctor|context|evidence} [DIR]" ;;
+      echo "usage: atlas {install --recipe base|verify|list|audit|doctor|context|evidence|handoff|update} [DIR]" ;;
     *) die "unknown command: $sub (try: atlas --help)" ;;
   esac
 }

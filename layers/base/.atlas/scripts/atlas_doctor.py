@@ -34,8 +34,12 @@ EXPECTED_AGENTS = [
 EXPECTED_SCRIPTS = [
     "guard_precommand.py", "summarize_diff.py", "summarize_logs.py",
     "summarize_tests.py", "check_context_bloat.py", "atlas_yaml_lite.py",
+    "atlas_doctor.py", "atlas_context.py", "atlas_evidence.py",
+    "atlas_common.py", "atlas_handoff.py",
 ]
 GOVERNANCE_FILES = ["rules.yml", "risk-map.yml", "test-map.yml"]
+SUPPORTED_SESSION_SCHEMAS = {"0.1"}
+HANDOFF_LINE_CAP = 81  # 80 + optional truncation note
 
 # Weight per check name, must sum to 100.
 WEIGHTS = {
@@ -52,6 +56,8 @@ WEIGHTS = {
     "tests discoverable": 0,   # warning-only, does not affect score
     "README present": 0,       # warning-only
     "docs/atlas present": 0,   # warning-only
+    "session records valid": 0,   # warning-only (v0.4)
+    "handoff within size cap": 0, # warning-only (v0.4)
 }
 
 
@@ -234,6 +240,58 @@ def check_docs_atlas(root):
                  "" if ok else "no docs/atlas/ directory (audit guide, safety policy, etc.)")
 
 
+def check_session_records(root):
+    """Warning-only: every .atlas/sessions/*.json must parse and carry a
+    supported schemaVersion. An empty/absent archive is fine (fresh repo)."""
+    import json
+    sessions_dir = os.path.join(root, ".atlas", "sessions")
+    if not os.path.isdir(sessions_dir):
+        return Check("session records valid", "PASS",
+                     "none yet (run atlas evidence)")
+    bad = []
+    count = 0
+    for name in sorted(os.listdir(sessions_dir)):
+        if not name.endswith(".json"):
+            continue
+        count += 1
+        path = os.path.join(sessions_dir, name)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            bad.append(f"{name}: unreadable/invalid JSON")
+            continue
+        version = data.get("schemaVersion") if isinstance(data, dict) else None
+        if version not in SUPPORTED_SESSION_SCHEMAS:
+            bad.append(f"{name}: unsupported schemaVersion {version!r}")
+    if not count:
+        return Check("session records valid", "PASS",
+                     "none yet (run atlas evidence)")
+    if bad:
+        shown = "; ".join(bad[:3]) + (" ..." if len(bad) > 3 else "")
+        return Check("session records valid", "WARN",
+                     f"{len(bad)}/{count} records problematic: {shown}")
+    return Check("session records valid", "PASS", f"{count} record(s), all parse")
+
+
+def check_handoff_cap(root):
+    """Warning-only: .atlas/handoff/latest.md must respect its line cap."""
+    path = os.path.join(root, ".atlas", "handoff", "latest.md")
+    if not os.path.exists(path):
+        return Check("handoff within size cap", "PASS",
+                     "none yet (run atlas handoff)")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            n_lines = sum(1 for _ in fh)
+    except (OSError, UnicodeDecodeError):
+        return Check("handoff within size cap", "WARN", "latest.md unreadable")
+    if n_lines > HANDOFF_LINE_CAP:
+        return Check("handoff within size cap", "WARN",
+                     f"latest.md is {n_lines} lines (cap {HANDOFF_LINE_CAP}) "
+                     "-- was it hand-edited?")
+    return Check("handoff within size cap", "PASS", f"{n_lines} lines")
+
+
 def run_all(root):
     checks = [
         check_installed(root),
@@ -249,6 +307,8 @@ def run_all(root):
         check_tests_discoverable(root),
         check_readme(root),
         check_docs_atlas(root),
+        check_session_records(root),
+        check_handoff_cap(root),
     ]
     return checks
 

@@ -21,13 +21,14 @@ Usage:
 import argparse
 import fnmatch
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-MAX_LINES = 120
+import atlas_common
+
+MAX_LINES = 150
 DEFAULT_OUT = os.path.join(".atlas", "context", "atlas-context.md")
 
 SECRET_LIKE_PATTERNS = [
@@ -36,8 +37,7 @@ SECRET_LIKE_PATTERNS = [
 ]
 
 
-def run(cmd, cwd=None):
-    return subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, check=False)
+run = atlas_common.run
 
 
 def read_head(path, max_lines=12):
@@ -144,6 +144,29 @@ def diff_summary(root):
     return p.stdout.strip().splitlines()
 
 
+def handoff_head(root, max_lines=20):
+    """First <=max_lines non-blank lines of the latest handoff, or None.
+    Bounded read only -- the full file stays on disk for whoever needs it."""
+    path = os.path.join(root, ".atlas", "handoff", "latest.md")
+    if not os.path.exists(path):
+        return None, False
+    lines = []
+    truncated = False
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                stripped = line.rstrip()
+                if not stripped:
+                    continue
+                if len(lines) >= max_lines:
+                    truncated = True
+                    break
+                lines.append(stripped)
+    except (OSError, UnicodeDecodeError):
+        return None, False
+    return lines, truncated
+
+
 def truncate(lines, max_lines):
     if len(lines) <= max_lines:
         return lines, False
@@ -221,6 +244,17 @@ def build_context(root, task=None):
         out.append(f"- test-map.yml: {len(mappings)} path->test mapping(s) tracked")
     out.append("")
 
+    out.append("## Definition of done (from rules.yml)")
+    done_items = (rules.get("doneDefinition")
+                  if isinstance(rules, dict) else None) or []
+    if done_items:
+        for item in done_items:
+            out.append(f"- {item}")
+    else:
+        out.append("rules.yml has no doneDefinition -- add one to tell "
+                   "agents the acceptance bar")
+    out.append("")
+
     git_lines = git_status_summary(root)
     out.append("## Git status")
     if git_lines is None:
@@ -235,10 +269,31 @@ def build_context(root, task=None):
         out.extend(diff_lines)
         out.append("")
 
+    ho_lines, ho_truncated = handoff_head(root)
+    out.append("## Latest handoff (from .atlas/handoff/latest.md)")
+    if ho_lines is None:
+        out.append("no handoff found -- this may be the first session in "
+                   "this repo")
+    else:
+        for line in ho_lines:
+            out.append(f"    {line}")
+        if ho_truncated:
+            out.append("(handoff truncated -- read .atlas/handoff/latest.md)")
+    out.append("")
+
     if task:
         out.append("## Task")
         out.append(task.strip())
         out.append("")
+
+    out.append("## Deliberately excluded from this pack")
+    out.append("- raw diffs and logs (run .atlas/scripts/summarize_*.py on demand)")
+    out.append("- session archive .atlas/sessions/ (machine memory -- not "
+               "for agent context)")
+    out.append("- secret-like files (never read; see .claude/rules/safety.md)")
+    out.append("- full instruction/skill bodies (indexes above; open only "
+               "what the task needs)")
+    out.append("")
 
     return out
 

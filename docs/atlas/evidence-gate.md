@@ -42,6 +42,34 @@ Writes `.atlas/evidence/evidence-latest.md`, containing:
 - the exact command being requested, if `--command` was given
 - an explicit human approval checklist
 
+## Factual verification (v0.7)
+
+The artifact separates facts from approval. Its verification status is one of:
+
+- `verified`: captured output reports a pass and every test-map command
+  required by the changed files has a recognizable matching runner.
+- `partially_verified`: captured output passed for some, but not every,
+  required command.
+- `not_verified`: output was captured but failed, could not be summarized, or
+  did not identify any required command.
+- `missing_evidence`: no test output was supplied or discovered.
+
+Atlas recognizes only pytest, npm/Jest, Go, and Cargo runner signatures. It
+does not infer that an arbitrary sentence proves a test ran. The artifact
+lists required commands, detected commands, missing evidence, and policy
+warnings separately so a handoff can state the gap precisely.
+
+For a fixed factual statement, use an explicit claim:
+
+```sh
+pytest -q | atlas evidence . --claim tests-passed
+```
+
+Supported values are `tests-passed`, `required-tests-ran`, `no-risky-files`,
+and `no-changes`. Unsupported claims are reported; they do not fail the
+command because Atlas is an auditor, not a policy executor. Free-text claim
+detection is intentionally deferred: it would be subjective and unreliable.
+
 The artifact embeds a hidden marker line with a sha256 hash of `git diff
 HEAD` at generation time:
 

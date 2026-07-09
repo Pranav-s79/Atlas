@@ -108,6 +108,30 @@ jobs:
         shell: bash
         run: bash tests/test_guard_evidence_gate.sh "${RUNNER_TEMP}/atlas-ci-gate"
 
+      - name: Session records (derived, schema 0.1)
+        shell: bash
+        run: bash tests/test_sessions.sh "${RUNNER_TEMP}/atlas-ci-sessions"
+
+      - name: Handoff command
+        shell: bash
+        run: bash tests/test_handoff.sh "${RUNNER_TEMP}/atlas-ci-handoff"
+
+      - name: Continuity cold-start (evidence -> handoff -> fresh Dossier)
+        shell: bash
+        run: bash tests/test_continuity_coldstart.sh "${RUNNER_TEMP}/atlas-ci-coldstart"
+
+      - name: Update check (read-only reconciliation report)
+        shell: bash
+        run: bash tests/test_update_check.sh "${RUNNER_TEMP}/atlas-ci-update"
+
+      - name: Validation fixture scenarios (missing-test / risky-file / malicious-instruction)
+        shell: bash
+        run: bash tests/test_fixture_scenarios.sh "${RUNNER_TEMP}/atlas-ci-fixtures"
+
+      - name: Evidence auditor hardening (verification statuses / claims / path classification)
+        shell: bash
+        run: bash tests/test_evidence_auditor.sh "${RUNNER_TEMP}/atlas-ci-evidence-auditor"
+
       - name: Context bloat checker against the Atlas repo
         shell: bash
         run: |

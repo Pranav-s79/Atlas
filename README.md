@@ -36,7 +36,7 @@ trust them. Works on Claude Code **and** Codex, from one source.
   framework. See `docs/atlas/ecosystem-boundaries.md` for the full list and
   the reasoning behind each boundary.
 
-## v0 / v0.1 / v0.2 scope
+## Current scope (v0.7)
 
 **v0** proved the core thesis: copied local install, Claude Code + Codex
 support, a deterministic safety guard, a token-budget checker, summarizers, an
@@ -48,7 +48,7 @@ file collision — this one forces it), a dogfood script against five real
 public repos, a richer `atlas audit`, and public repo hygiene (license,
 changelog, contributing guide, roadmap).
 
-**v0.2 (this release)** — the rules/evidence core:
+**v0.2** added the rules/evidence core:
 
 - **Governance files**: `.atlas/rules.yml`, `.atlas/risk-map.yml`,
   `.atlas/test-map.yml` — repo-specific guardrails, risky-path mapping, and
@@ -69,10 +69,15 @@ changelog, contributing guide, roadmap).
   gated command unless a fresh, matching evidence artifact exists.
   `--allow-gated` alone is unchanged from v0.1 for backward compatibility.
 
+**v0.3–v0.6** added repo-local continuity (sessions, handoff, Dossier),
+read-only update reporting, Claude/Codex workflow docs, and deterministic
+fixture scenarios. **v0.7** hardens the evidence auditor: it reports factual
+verification statuses, preserves rename/space-safe changed paths, and flags
+unsupported explicit claims without guessing at prose.
+
 Atlas still does not run Claude Code or Codex itself, still has no profiles,
 no MCP, no dashboards, no swarms, no persistent memory, and no marketplace
-behavior — v0.2 prepares repo governance and evidence artifacts, nothing more.
-No README badges yet (deferred to a later release).
+behavior. It prepares local governance and evidence artifacts, nothing more.
 
 Not yet in Atlas (see `ROADMAP.md`): fullstack/hardware/ML profiles, MCP,
 Headroom, a marketplace, `atlas update`.
@@ -189,10 +194,29 @@ atlas doctor [DIR]                            PASS/WARN/FAIL readiness report
                                                + a 0-100 Atlas Readiness score
 atlas context [DIR] [--task T] [--out PATH]   write a compact, disposable
                                                context pack for an agent session
-atlas evidence [DIR] [--command C] [--out P]  write the evidence artifact
+                                               (embeds the latest handoff +
+                                               the repo's definition of done)
+atlas evidence [DIR] [--command C] [--task T] [--agent A] [--claim C] [--out P]
+                                              write the evidence artifact
                                                required before a gated push/
-                                               deploy/publish
+                                               deploy/publish, plus a derived
+                                               session record (v0.3)
+atlas handoff [DIR] [--note TEXT] [--out P]   write .atlas/handoff/latest.md,
+                                               the compact next-agent
+                                               continuation summary (v0.3)
+atlas update [DIR]                            READ-ONLY report of what a
+                                               reinstall would add/overwrite
+                                               (apply = atlas install) (v0.4)
 ```
+
+The real session flow is: `atlas context` → make the change → pipe real test
+output to `atlas evidence` → inspect its verification status and missing
+evidence → obtain human approval if a command is gated → `atlas handoff`.
+See [continuity](docs/atlas/continuity.md),
+[evidence](docs/atlas/evidence-gate.md),
+[Codex workflow](docs/atlas/codex-workflow.md), and
+[Claude workflow](docs/atlas/claude-workflow.md). Session records remain
+plain `.atlas/sessions/*.json`; `atlas sessions` is intentionally post-v1.
 
 ## What lands in your repo
 

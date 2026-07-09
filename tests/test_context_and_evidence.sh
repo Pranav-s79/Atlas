@@ -56,8 +56,8 @@ else
 fi
 
 n_lines=$(wc -l < "$CTX_FILE" | tr -d ' ')
-if [ "$n_lines" -gt 130 ]; then
-  echo "FAIL: context output has $n_lines lines, expected a reasonable limit (~<=130)" >&2
+if [ "$n_lines" -gt 160 ]; then
+  echo "FAIL: context output has $n_lines lines, expected a reasonable limit (~<=160)" >&2
   fail=1
 else
   echo "PASS: context output is $n_lines lines (within reasonable limit)"
@@ -67,6 +67,20 @@ if grep -q "verify context command" "$CTX_FILE"; then
   echo "PASS: context output includes the --task text"
 else
   echo "FAIL: context output does not include the --task text" >&2
+  fail=1
+fi
+
+if grep -q "Definition of done" "$CTX_FILE"; then
+  echo "PASS: context output includes the Definition of done section (v0.3)"
+else
+  echo "FAIL: context output missing the Definition of done section" >&2
+  fail=1
+fi
+
+if grep -q "Deliberately excluded" "$CTX_FILE"; then
+  echo "PASS: context output includes the Deliberately excluded section (v0.3)"
+else
+  echo "FAIL: context output missing the Deliberately excluded section" >&2
   fail=1
 fi
 

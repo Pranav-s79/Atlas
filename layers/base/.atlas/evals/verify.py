@@ -50,6 +50,9 @@ EXPECTED_FILES = [
     ".atlas/scripts/atlas_doctor.py",
     ".atlas/scripts/atlas_context.py",
     ".atlas/scripts/atlas_evidence.py",
+    ".atlas/scripts/atlas_common.py",
+    ".atlas/scripts/atlas_handoff.py",
+    ".atlas/scripts/atlas_update.py",
 ]
 
 GOVERNANCE_FILES = [

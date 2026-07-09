@@ -31,6 +31,12 @@ Instruction and skill files have hard size limits. Noisy tool output must be
 summarized first with the `.atlas/scripts/summarize_*` scripts before it is
 read into context.
 
+## Continuity
+Do not rely on chat memory; repo artifacts are the handoff. Starting: run
+`atlas context` — it embeds the latest handoff and the definition of done.
+Ending: `atlas evidence . --task "<task>" --agent "Claude Code"` (writes a
+session record), then `atlas handoff . --note "<what you did>"`.
+
 ## Verify the setup
 Run `python .atlas/evals/verify.py` (or `atlas verify`) to prove the guardrails
 fire. See `docs/atlas/` for what was installed, the audit guide, and the safety

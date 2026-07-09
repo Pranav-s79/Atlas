@@ -19,3 +19,12 @@ approvalRequired:
     reason: "irreversible without a rollback plan"
   - action: "editing production config"
     reason: "affects a shared environment"
+
+# Repo definition of done. Surfaced in the Dossier (atlas context) so an agent
+# knows the acceptance bar before it starts. Advisory -- Atlas does not enforce
+# these, it only reports them.
+doneDefinition:
+  - "the change is covered by a test that actually runs"
+  - "no forbidden or secret file was read or written"
+  - "the evidence artifact was generated before any push/deploy"
+  - "docs/comments updated if behavior changed"
