@@ -59,13 +59,14 @@ malicious instruction file without creating an AgentLab product.
 - Explicit finite `--claim` checks are deterministic. Natural-language claim
   detection remains deferred rather than pretending to understand prose.
 
-## v1.0 — release readiness (next)
+## v1.0 — release candidate (this release branch)
 - Freeze the existing CLI surface: install, verify, list, audit, doctor,
   context, evidence, handoff, and update. `atlas sessions` stays post-v1;
   session files are already inspectable directly and no proven command gap
   exists.
-- Re-run the full matrix on Windows and Ubuntu, publish an honest validation
-  log, and tag only after a human release review.
+- The frozen surface is checked by CI. Run the full matrix on Windows and
+  Ubuntu, publish an honest validation log, and tag only after a human release
+  review; see `docs/atlas/release-readiness.md`.
 - Do not add profiles, MCP, dashboards, swarms, telemetry, or future Arx
   modules as release-readiness work.
 

@@ -3,6 +3,18 @@
 All notable changes to Atlas are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] — v1.0.0 release candidate
+
+### Changed
+- Freeze the base-layer CLI at install, verify, list, audit, doctor, context,
+  evidence, handoff, and read-only update. `atlas sessions` remains post-v1.
+- Bump the manifest to `1.0.0` and document release checks, limitations, and
+  the required human review before tagging.
+
+### Added
+- `tests/test_cli_surface.sh`, wired into CI to prevent accidental CLI growth
+  or removal during the release window.
+
 ## [Unreleased] — v0.7
 
 Evidence-auditor hardening. Verification labels are factual: Atlas never

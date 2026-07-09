@@ -36,7 +36,7 @@ trust them. Works on Claude Code **and** Codex, from one source.
   framework. See `docs/atlas/ecosystem-boundaries.md` for the full list and
   the reasoning behind each boundary.
 
-## Current scope (v0.7)
+## Current scope (v1.0 release candidate)
 
 **v0** proved the core thesis: copied local install, Claude Code + Codex
 support, a deterministic safety guard, a token-budget checker, summarizers, an
@@ -80,7 +80,7 @@ no MCP, no dashboards, no swarms, no persistent memory, and no marketplace
 behavior. It prepares local governance and evidence artifacts, nothing more.
 
 Not yet in Atlas (see `ROADMAP.md`): fullstack/hardware/ML profiles, MCP,
-Headroom, a marketplace, `atlas update`.
+Headroom, a marketplace, and an `atlas sessions` wrapper.
 
 ## Install into a repo
 
@@ -217,6 +217,8 @@ See [continuity](docs/atlas/continuity.md),
 [Codex workflow](docs/atlas/codex-workflow.md), and
 [Claude workflow](docs/atlas/claude-workflow.md). Session records remain
 plain `.atlas/sessions/*.json`; `atlas sessions` is intentionally post-v1.
+The frozen v1 CLI and release criteria are in
+[release readiness](docs/atlas/release-readiness.md).
 
 ## What lands in your repo
 

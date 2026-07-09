@@ -132,6 +132,10 @@ jobs:
         shell: bash
         run: bash tests/test_evidence_auditor.sh "${RUNNER_TEMP}/atlas-ci-evidence-auditor"
 
+      - name: Frozen v1 CLI surface
+        shell: bash
+        run: bash tests/test_cli_surface.sh
+
       - name: Context bloat checker against the Atlas repo
         shell: bash
         run: |
