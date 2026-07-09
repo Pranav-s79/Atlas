@@ -79,24 +79,45 @@ else
   fail=1
 fi
 
-RECORD=$(find "$TMP/.atlas/sessions" -name '*.json' | sort | tail -1)
-if "$PY" - "$RECORD" <<'PY'
+if "$PY" - "$TMP" <<'PY'
 import json
+import os
 import sys
 
-with open(sys.argv[1], encoding="utf-8") as handle:
-    record = json.load(handle)
+root = sys.argv[1]
+scripts = os.path.join(root, ".atlas", "scripts")
+sys.path.insert(0, scripts)
+import atlas_handoff
 
+record, name = atlas_handoff.find_latest_session(root)
+assert record is not None
 assert record["tests"]["status"] == "verified"
 assert record["evidence"]["status"] == "verified"
 assert record["tests"]["detectedCommands"] == ["npm test", "pytest -q"]
 assert any(item["path"] == "renamed file.py" and item["status"] == "renamed"
            for item in record["changedFiles"])
+
+# Same-second evidence runs use -2/-3 suffixes. Test the production selector
+# with a deterministic pair because lexical filename order puts -2 before .json.
+sessions = os.path.join(root, ".atlas", "sessions")
+base_name = "2099-01-01T00-00-00Z.json"
+suffix_name = "2099-01-01T00-00-00Z-2.json"
+older = json.loads(json.dumps(record))
+older["evidence"]["status"] = "not_verified"
+newer = json.loads(json.dumps(record))
+with open(os.path.join(sessions, base_name), "w", encoding="utf-8") as handle:
+    json.dump(older, handle)
+with open(os.path.join(sessions, suffix_name), "w", encoding="utf-8") as handle:
+    json.dump(newer, handle)
+
+selected, selected_name = atlas_handoff.find_latest_session(root)
+assert selected_name == suffix_name
+assert selected["evidence"]["status"] == "verified"
 PY
 then
-  echo "PASS: session record preserves factual status and renamed spaced path"
+  echo "PASS: session selector preserves factual status, paths, and collision order"
 else
-  echo "FAIL: session record lost v0.7 facts or changed-file classification" >&2
+  echo "FAIL: session selector lost v0.7 facts, changed-file classification, or collision order" >&2
   fail=1
 fi
 

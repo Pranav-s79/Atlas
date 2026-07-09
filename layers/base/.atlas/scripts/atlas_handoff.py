@@ -29,14 +29,22 @@ MAX_LINES = 80
 DEFAULT_OUT = os.path.join(".atlas", "handoff", "latest.md")
 
 
+def session_sort_key(name):
+    """Sort a timestamp record after its lower-numbered collision suffixes."""
+    stem = name[:-5] if name.endswith(".json") else name
+    base, separator, suffix = stem.rpartition("-")
+    if separator and suffix.isdigit():
+        return base, int(suffix)
+    return stem, 1
+
+
 def find_latest_session(root):
-    """Newest session record: lexicographically greatest filename works for
-    the %Y-%m-%dT%H-%M-%SZ stamps (and -2/-3 suffixes sort after base).
-    Returns (session_dict, filename) or (None, None)."""
+    """Return the newest timestamp record, including same-second collisions."""
     sessions_dir = os.path.join(root, ".atlas", "sessions")
     if not os.path.isdir(sessions_dir):
         return None, None
-    names = sorted(n for n in os.listdir(sessions_dir) if n.endswith(".json"))
+    names = sorted((n for n in os.listdir(sessions_dir) if n.endswith(".json")),
+                   key=session_sort_key)
     for name in reversed(names):
         path = os.path.join(sessions_dir, name)
         try:
