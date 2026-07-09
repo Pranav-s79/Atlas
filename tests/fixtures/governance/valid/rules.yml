@@ -1,0 +1,21 @@
+# Atlas repo-specific rules.
+# Additive only: entries here ADD to Atlas's built-in safety defaults in
+# guard_precommand.py. They can never remove or weaken a built-in rule
+# (union + strictest-wins, matching manifest.json's conflictPolicy).
+# See docs/atlas/governance-files.md for the full schema.
+
+version: 1
+
+# Extra forbidden file glob patterns, added to the built-in list.
+forbiddenFilePatterns: []
+
+# Extra forbidden command regex patterns, added to the built-in list.
+forbiddenCommandPatterns: []
+
+# Actions that require explicit human approval before proceeding, beyond the
+# built-in set (dependency installs, CI edits, deletions, push/deploy/publish).
+approvalRequired:
+  - action: "database migration"
+    reason: "irreversible without a rollback plan"
+  - action: "editing production config"
+    reason: "affects a shared environment"

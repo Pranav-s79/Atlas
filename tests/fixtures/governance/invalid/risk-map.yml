@@ -1,0 +1,5 @@
+# Invalid: a tab character used for indentation (YAML/Atlas subset forbids tabs)
+version: 1
+paths:
+	- pattern: "**/*.env*"
+	  risk: "high"

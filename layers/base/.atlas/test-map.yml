@@ -1,0 +1,23 @@
+# Atlas test map.
+# Maps changed-path glob patterns to a suggested verification command. This is
+# advisory only -- Atlas does not run these commands itself; `atlas evidence`
+# and `atlas context` surface them so a human or agent knows what to run.
+# See docs/atlas/governance-files.md for the full schema.
+
+version: 1
+
+mappings:
+  - pattern: "**/*.py"
+    suggested: "pytest -q"
+  - pattern: "**/tests/**"
+    suggested: "pytest -q"
+  - pattern: "**/*.test.js"
+    suggested: "npm test"
+  - pattern: "**/*.test.ts"
+    suggested: "npm test"
+  - pattern: "**/package.json"
+    suggested: "npm test"
+  - pattern: "**/go.mod"
+    suggested: "go test ./..."
+  - pattern: "**/Cargo.toml"
+    suggested: "cargo test"

@@ -36,20 +36,46 @@ trust them. Works on Claude Code **and** Codex, from one source.
   framework. See `docs/atlas/ecosystem-boundaries.md` for the full list and
   the reasoning behind each boundary.
 
-## v0 / v0.1 scope
+## v0 / v0.1 / v0.2 scope
 
 **v0** proved the core thesis: copied local install, Claude Code + Codex
 support, a deterministic safety guard, a token-budget checker, summarizers, an
 evidence gate, and `atlas verify` setup evals.
 
-**v0.1** (this release) hardens v0 without adding product surface: CI on
-Windows + Ubuntu, an explicit backup-path test (the earlier manual test never
-actually hit a file collision — this one forces it), a dogfood script against
-five real public repos, a richer `atlas audit`, and public repo hygiene
-(license, changelog, contributing guide, roadmap).
+**v0.1** hardened v0 without adding product surface: CI on Windows + Ubuntu,
+an explicit backup-path test (the earlier manual test never actually hit a
+file collision — this one forces it), a dogfood script against five real
+public repos, a richer `atlas audit`, and public repo hygiene (license,
+changelog, contributing guide, roadmap).
 
-Not in v0.1 (see `ROADMAP.md`): fullstack/hardware/ML profiles, MCP, Headroom,
-a marketplace, `atlas update`.
+**v0.2 (this release)** — the rules/evidence core:
+
+- **Governance files**: `.atlas/rules.yml`, `.atlas/risk-map.yml`,
+  `.atlas/test-map.yml` — repo-specific guardrails, risky-path mapping, and
+  suggested test commands, parsed by a tiny stdlib-only YAML subset (no
+  PyYAML dependency). See `docs/atlas/governance-files.md`.
+- **`atlas doctor`** — a human-readable PASS/WARN/FAIL readiness report with
+  a 0-100 score and concise next actions.
+- **`atlas context`** — a compact, disposable context pack for an agent
+  session (project identity, skills/agents, governance summary, git status,
+  diff summary, optional task). Not persistent memory, not a dashboard. See
+  `docs/atlas/context-command.md`.
+- **`atlas evidence`** — generates the evidence artifact
+  (`.atlas/evidence/evidence-latest.md`) a gated push/deploy/publish now
+  needs: diff summary, test summary, risky paths, suggested tests, warnings,
+  and an approval checklist. See `docs/atlas/evidence-gate.md`.
+- **Guard integration**: `guard_precommand.py` now honors `.atlas/rules.yml`
+  (additive-only patterns) and a new `--require-evidence` flag that blocks a
+  gated command unless a fresh, matching evidence artifact exists.
+  `--allow-gated` alone is unchanged from v0.1 for backward compatibility.
+
+Atlas still does not run Claude Code or Codex itself, still has no profiles,
+no MCP, no dashboards, no swarms, no persistent memory, and no marketplace
+behavior — v0.2 prepares repo governance and evidence artifacts, nothing more.
+No README badges yet (deferred to a later release).
+
+Not yet in Atlas (see `ROADMAP.md`): fullstack/hardware/ML profiles, MCP,
+Headroom, a marketplace, `atlas update`.
 
 ## Install into a repo
 
@@ -159,6 +185,13 @@ atlas audit [DIR]                             show what is installed (manifest,
                                                file counts, detected skills/
                                                agents/scripts, missing-file and
                                                local-override warnings)
+atlas doctor [DIR]                            PASS/WARN/FAIL readiness report
+                                               + a 0-100 Atlas Readiness score
+atlas context [DIR] [--task T] [--out PATH]   write a compact, disposable
+                                               context pack for an agent session
+atlas evidence [DIR] [--command C] [--out P]  write the evidence artifact
+                                               required before a gated push/
+                                               deploy/publish
 ```
 
 ## What lands in your repo
@@ -168,8 +201,14 @@ CLAUDE.md  AGENTS.md          short index for each agent (generated form)
 .claude/   settings.json, rules/, skills/ (5), agents/ (3 read-only)
 .codex/    config.toml, hooks.json, rules/
 .agents/   skills/            portable skill source (single source of truth)
-.atlas/    scripts/ (guard + 3 summarizers + bloat checker), evals/, lock file
-docs/atlas/                   audit guide, what-was-installed, safety policy
+.atlas/    rules.yml, risk-map.yml, test-map.yml   governance files (v0.2)
+           scripts/ (guard + 3 summarizers + bloat checker + yaml-lite
+                      parser + doctor + context + evidence), evals/, lock file
+           context/           atlas-context.md lands here after `atlas context`
+           evidence/          evidence-latest.md lands here after `atlas evidence`
+docs/atlas/                   audit guide, what-was-installed, safety policy,
+                               governance-files.md, evidence-gate.md,
+                               context-command.md
 ```
 
 See `docs/atlas/what-was-installed.md` and `docs/atlas/audit.md`.
@@ -186,16 +225,18 @@ the signature guardrail.
 atlas/
 ├── README.md  SECURITY.md  LICENSE  CHANGELOG.md  ROADMAP.md  CONTRIBUTING.md
 ├── install.sh                 copy-only installer
-├── bin/atlas                  thin CLI (install | verify | list | audit)
-├── layers/base/               the only v0/v0.1 layer (see tree above)
-├── tests/                     fixtures + the backup-path validation script
+├── bin/atlas                  thin CLI (install|verify|list|audit|doctor|context|evidence)
+├── layers/base/               the only v0/v0.1/v0.2 layer (see tree above)
+├── tests/                     fixtures + backup-path/governance/context-evidence/guard-gate scripts
 ├── scripts/dogfood_repos.ps1  public-repo dogfood helper (Windows)
-├── .github/workflows/ci.yml   CI: verify, install, backup-path, bloat, guard
+├── .github/workflows/ci.yml   CI: verify, install, doctor, context, evidence,
+│                               backup-path, governance, guard-gate, bloat, guard
 └── docs/
     ├── research/               the design dossier
-    ├── validation/             the v0.1 validation plan + local dogfood report
+    ├── validation/             the v0.1/v0.2 validation plans + local dogfood report
     ├── atlas-v0-test-plan.md   manual validation log, exact commands, limitations
-    └── atlas/                  ecosystem boundaries, future integrations, safety policy
+    └── atlas/                  ecosystem boundaries, future integrations, safety policy,
+                                 governance-files.md, evidence-gate.md, context-command.md
 ```
 
 ## Research

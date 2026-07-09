@@ -8,19 +8,32 @@ proven with real evals and dogfood use — not just written.
 Base-only scaffold: copy-only install, Claude Code + Codex support, safety
 guard, token-budget checker, summarizers, evidence gate, `atlas verify`.
 
-## v0.1 — this release
+## v0.1 — done
 Hardening, not features: CI, explicit backup-path testing, a real dogfood
 script against public repos, richer `atlas audit`, public repo hygiene
 (license, changelog, contributing), and documentation that states plainly what
-Atlas does and does not do. **No new product surface.**
+Atlas does and does not do. No new product surface.
 
-## v0.2 (future, not started)
+## v0.2 — this release
+The rules/evidence core: `.atlas/rules.yml` / `risk-map.yml` / `test-map.yml`
+governance files (parsed by a small stdlib-only YAML subset, no PyYAML
+dependency), `atlas doctor` (readiness report), `atlas context` (a compact,
+disposable context pack), `atlas evidence` (the evidence artifact), and guard
+integration so a gated command can require that fresh evidence exists. Still
+no profiles, no MCP, no dashboards, no swarms, no memory systems, no
+marketplace behavior, and Atlas still does not run Claude Code or Codex
+itself — it prepares governance and evidence artifacts for a human or agent
+to use. No badges added yet (deferred to a later release).
+
+## v0.3 (future, not started)
 - `atlas update` — reconcile local edits against a newer base layer version
   without silently clobbering user changes (see Open Question in the research
   dossier).
 - Broader CI matrix (more repo shapes, more shells).
 - A description linter for skills (catches vague/overlapping triggers before
   they ship).
+- README badges (CI status, license, etc.) — deferred until the feature
+  surface stabilizes.
 
 ## v1 (future, not started)
 - One additional real profile, authored with the same rigor as `base` —

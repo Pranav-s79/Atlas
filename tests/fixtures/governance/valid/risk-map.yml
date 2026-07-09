@@ -1,0 +1,33 @@
+# Atlas risk map.
+# Maps risky path glob patterns to a review requirement and a human-readable
+# reason. Used by `atlas evidence` and `atlas context` to surface which
+# changed files need extra attention before a push/deploy/publish.
+# See docs/atlas/governance-files.md for the full schema.
+
+version: 1
+
+paths:
+  - pattern: "**/.github/**"
+    risk: "high"
+    reason: "changes CI/CD behavior for the whole repo"
+  - pattern: "**/Dockerfile"
+    risk: "medium"
+    reason: "changes the deploy image"
+  - pattern: "**/docker-compose*.yml"
+    risk: "medium"
+    reason: "changes local/deploy service topology"
+  - pattern: "**/package.json"
+    risk: "medium"
+    reason: "changes dependency versions"
+  - pattern: "**/requirements.txt"
+    risk: "medium"
+    reason: "changes dependency versions"
+  - pattern: "**/pyproject.toml"
+    risk: "medium"
+    reason: "changes dependency versions or build config"
+  - pattern: "**/migrations/**"
+    risk: "high"
+    reason: "schema changes are often irreversible"
+  - pattern: "**/*.env*"
+    risk: "high"
+    reason: "environment/config file -- verify no secret was committed"

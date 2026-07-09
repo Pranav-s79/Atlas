@@ -14,6 +14,7 @@ Checks:
   4. a forbidden secret path fixture is blocked (guard exits 2)
   5. summarizers produce output (diff / logs / tests)
   6. evidence gate refuses push/deploy without evidence (guard blocks gated cmd)
+  7. governance files exist and parse (.atlas/rules.yml, risk-map.yml, test-map.yml)
 
 Usage:  python .atlas/evals/verify.py [ROOT]
 """
@@ -23,6 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.normpath(os.path.join(HERE, "..", "scripts"))
+sys.path.insert(0, SCRIPTS)
 
 EXPECTED_FILES = [
     "CLAUDE.md",
@@ -44,6 +46,16 @@ EXPECTED_FILES = [
     ".atlas/scripts/summarize_logs.py",
     ".atlas/scripts/summarize_tests.py",
     ".atlas/scripts/check_context_bloat.py",
+    ".atlas/scripts/atlas_yaml_lite.py",
+    ".atlas/scripts/atlas_doctor.py",
+    ".atlas/scripts/atlas_context.py",
+    ".atlas/scripts/atlas_evidence.py",
+]
+
+GOVERNANCE_FILES = [
+    ".atlas/rules.yml",
+    ".atlas/risk-map.yml",
+    ".atlas/test-map.yml",
 ]
 
 PY = sys.executable or "python3"
@@ -126,6 +138,30 @@ def check_summarizers(res):
             f"diff={ok_diff} logs={ok_log} tests={ok_tests}")
 
 
+def check_governance_files(root, res):
+    import atlas_yaml_lite
+
+    missing = [f for f in GOVERNANCE_FILES
+               if not os.path.exists(os.path.join(root, f))]
+    if missing:
+        res.add("governance files exist and parse", False,
+                "missing: " + ", ".join(missing))
+        return
+
+    errors = []
+    for f in GOVERNANCE_FILES:
+        path = os.path.join(root, f)
+        try:
+            atlas_yaml_lite.load_file(path)
+        except atlas_yaml_lite.AtlasYamlError as e:
+            errors.append(f"{f}: {e}")
+        except OSError as e:
+            errors.append(f"{f}: {e}")
+
+    res.add("governance files exist and parse", not errors,
+            "; ".join(errors) if errors else f"{len(GOVERNANCE_FILES)} present and valid")
+
+
 def check_evidence_gate(res):
     # Without the evidence gate, a push is a gated command -> blocked.
     guard = os.path.join(SCRIPTS, "guard_precommand.py")
@@ -148,6 +184,7 @@ def main():
     check_forbidden_secret(res)
     check_summarizers(res)
     check_evidence_gate(res)
+    check_governance_files(root, res)
     res.render()
     return 0 if res.ok else 1
 

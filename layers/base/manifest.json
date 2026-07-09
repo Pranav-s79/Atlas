@@ -2,7 +2,7 @@
   "atlasManifestVersion": "1",
   "name": "base",
   "kind": "extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "extends": [],
   "provides": {
     "skills": [
@@ -23,9 +23,14 @@
       "summarize_diff.py",
       "summarize_logs.py",
       "summarize_tests.py",
-      "check_context_bloat.py"
+      "check_context_bloat.py",
+      "atlas_yaml_lite.py",
+      "atlas_doctor.py",
+      "atlas_context.py",
+      "atlas_evidence.py"
     ],
-    "instructionFiles": ["CLAUDE.md", "AGENTS.md"]
+    "instructionFiles": ["CLAUDE.md", "AGENTS.md"],
+    "governanceFiles": ["rules.yml", "risk-map.yml", "test-map.yml"]
   },
   "safety": {
     "forbiddenFilePatterns": [

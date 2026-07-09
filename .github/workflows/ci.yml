@@ -65,9 +65,48 @@ jobs:
         shell: bash
         run: bash bin/atlas audit "${RUNNER_TEMP}/atlas-ci-install"
 
+      - name: atlas doctor on the fresh temp repo
+        shell: bash
+        # doctor must not FAIL on a normal fresh install (WARNs for missing
+        # README/tests/.gitignore are expected and fine).
+        run: bash bin/atlas doctor "${RUNNER_TEMP}/atlas-ci-install"
+
+      - name: atlas doctor on layers/base (expected FAIL -- proves the FAIL path is clear)
+        shell: bash
+        run: |
+          set +e
+          bash bin/atlas doctor layers/base
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "expected atlas doctor to report a FAIL against layers/base (no manifest.lock.json)" >&2
+            exit 1
+          fi
+          echo "atlas doctor correctly reported FAIL against layers/base (exit $code)"
+
+      - name: atlas context on the fresh temp repo
+        shell: bash
+        run: bash bin/atlas context "${RUNNER_TEMP}/atlas-ci-install" --task "CI smoke test"
+
+      - name: atlas evidence on the fresh temp repo
+        shell: bash
+        run: bash bin/atlas evidence "${RUNNER_TEMP}/atlas-ci-install" --command "git push origin main"
+
       - name: Backup-path check (install twice into the same temp repo)
         shell: bash
         run: bash tests/test_backup_path.sh "${RUNNER_TEMP}/atlas-ci-backup"
+
+      - name: Governance file fixtures (valid + invalid)
+        shell: bash
+        run: bash tests/test_governance_files.sh "${RUNNER_TEMP}/atlas-ci-governance"
+
+      - name: Context and evidence commands, end to end
+        shell: bash
+        run: bash tests/test_context_and_evidence.sh "${RUNNER_TEMP}/atlas-ci-ctxev"
+
+      - name: Guard evidence-gate matrix (missing / stale / fresh evidence)
+        shell: bash
+        run: bash tests/test_guard_evidence_gate.sh "${RUNNER_TEMP}/atlas-ci-gate"
 
       - name: Context bloat checker against the Atlas repo
         shell: bash

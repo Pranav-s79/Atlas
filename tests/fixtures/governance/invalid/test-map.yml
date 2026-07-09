@@ -1,0 +1,5 @@
+# Invalid: a mapping line missing the required colon
+version: 1
+mappings
+  - pattern: "**/*.py"
+    suggested: "pytest -q"

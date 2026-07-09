@@ -43,8 +43,10 @@ echo "  policy: copy-only, no sudo, no global installs, no API keys, no MCP"
 echo
 
 # Copy every file from SRC into TARGET, backing up existing files first.
-# Uses find so it works on POSIX sh without bash-isms.
-find "$SRC" -type f | while IFS= read -r srcfile; do
+# Uses find so it works on POSIX sh without bash-isms. Excludes __pycache__
+# (build artifacts, never part of the shipped layer) and any .pyc file.
+find "$SRC" -type f -not -path "*/__pycache__/*" -not -name "*.pyc" \
+  | while IFS= read -r srcfile; do
   rel=${srcfile#"$SRC"/}
   dest="$TARGET/$rel"
   destdir=$(dirname -- "$dest")

@@ -1,0 +1,5 @@
+# Invalid: inconsistent indentation (3 spaces, not a multiple of 2)
+version: 1
+approvalRequired:
+  - action: "bad indent"
+     reason: "this line is over-indented by one space"
