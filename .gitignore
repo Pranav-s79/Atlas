@@ -1,0 +1,9 @@
+# Install artifacts (created when Atlas is installed INTO a repo, not part of source)
+**/.atlas/backups/
+**/.atlas/manifest.lock.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+__pycache__/

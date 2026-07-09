@@ -1,0 +1,96 @@
+#!/usr/bin/env sh
+# Atlas CLI — thin dispatcher. Copy-only, no privilege, no global installs,
+# no API keys, no MCP, no dependency installs. Hardens common agent failure
+# modes; it is not a sandbox.
+#
+# Commands:
+#   atlas install --recipe base [--target DIR]   copy the base layer into a repo
+#   atlas verify [DIR]                            run the setup evals
+#   atlas list                                    list available layers/recipes
+#   atlas audit [DIR]                             print what is installed + guard
+set -eu
+
+# Resolve the Atlas source root (parent of this script's dir).
+SCRIPT="$0"
+BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT")" && pwd)
+ATLAS_ROOT=$(CDPATH= cd -- "$BIN_DIR/.." && pwd)
+BASE_LAYER="$ATLAS_ROOT/layers/base"
+
+# Find a Python that actually runs (Windows `python3` is often a Store stub).
+find_python() {
+  for cand in python3 python py; do
+    if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+      printf '%s\n' "$cand"; return 0
+    fi
+  done
+  echo "atlas: no working Python 3 found (need python3/python on PATH)" >&2
+  return 1
+}
+PY=$(find_python) || exit 1
+
+die() { echo "atlas: $*" >&2; exit 1; }
+
+cmd_list() {
+  echo "Atlas layers:"
+  for d in "$ATLAS_ROOT"/layers/*/; do
+    [ -d "$d" ] || continue
+    name=$(basename "$d")
+    echo "  - $name"
+  done
+  echo "Atlas recipes:"
+  echo "  - base   (base only)   [v0]"
+  echo "Roadmap (not in v0): fullstack-app, hardware-embedded, ml-data-backend"
+}
+
+cmd_verify() {
+  target="${1:-$(pwd)}"
+  [ -f "$target/.atlas/evals/verify.py" ] \
+    || die "no Atlas install found at $target (run: atlas install --recipe base)"
+  "$PY" "$target/.atlas/evals/verify.py" "$target"
+}
+
+cmd_audit() {
+  target="${1:-$(pwd)}"
+  [ -d "$target/.atlas" ] || die "no Atlas install found at $target"
+  echo "== Atlas install at $target =="
+  if [ -f "$target/.atlas/manifest.lock.json" ]; then
+    echo "-- manifest.lock.json --"
+    cat "$target/.atlas/manifest.lock.json"
+  fi
+  echo "-- installed files --"
+  find "$target/.atlas" "$target/.claude" "$target/.codex" "$target/.agents" \
+    -type f 2>/dev/null | sed "s|$target/||" | sort
+  echo "-- guard patterns (read the source: .atlas/scripts/guard_precommand.py) --"
+  echo "See docs/atlas/safety-policy.md and docs/atlas/audit.md."
+}
+
+cmd_install() {
+  recipe="base"
+  target="$(pwd)"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --recipe) recipe="${2:-}"; shift 2 ;;
+      --target) target="${2:-}"; shift 2 ;;
+      *) die "unknown install arg: $1" ;;
+    esac
+  done
+  [ "$recipe" = "base" ] || die "v0 supports only --recipe base (got: $recipe)"
+  ATLAS_SRC="$BASE_LAYER" ATLAS_TARGET="$target" ATLAS_RECIPE="$recipe" \
+    sh "$ATLAS_ROOT/install.sh"
+}
+
+main() {
+  [ $# -ge 1 ] || { cmd_list; exit 0; }
+  sub="$1"; shift
+  case "$sub" in
+    install) cmd_install "$@" ;;
+    verify)  cmd_verify "$@" ;;
+    list)    cmd_list ;;
+    audit)   cmd_audit "$@" ;;
+    -h|--help|help)
+      echo "usage: atlas {install --recipe base|verify|list|audit} [DIR]" ;;
+    *) die "unknown command: $sub (try: atlas --help)" ;;
+  esac
+}
+
+main "$@"

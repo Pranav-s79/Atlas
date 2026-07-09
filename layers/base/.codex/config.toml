@@ -1,0 +1,30 @@
+# Atlas base — Codex config. Conservative defaults that mirror the Claude Code
+# setup. This hardens common agent failure modes; it is not a sandbox.
+#
+# NOTE: Codex ignores project .codex/ layers (config, hooks, rules) in UNTRUSTED
+# projects and during Guardian review. Trust the project, or use the
+# requirements.toml managed path, or these guards will not fire. `atlas verify`
+# warns about this.
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
+
+# MCP is intentionally off. Add named, vetted servers under [mcp_servers.<name>]
+# only with explicit human approval.
+
+# Read-only reviewer roles. Codex's [agents] schema is still moving; verify key
+# names against the current Codex "Advanced config" docs at build time.
+[agents.atlas-verifier]
+description = "Runs tests/lint and reports a factual pass/fail summary. No edits."
+approval_mode = "on-request"
+
+[agents.atlas-security-reviewer]
+description = "Read-only security review of the current diff before the gate."
+approval_mode = "on-request"
+
+[agents.atlas-documentation-reviewer]
+description = "Read-only check that docs match the diff before the gate."
+approval_mode = "on-request"

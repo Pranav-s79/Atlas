@@ -1,0 +1,54 @@
+{
+  "$comment": "Atlas base — conservative defaults. Deny-by-default on risky ops; guard hook enforces the rest. MCP is disabled. Nothing global, no API keys. This hardens common agent failure modes; it is not a sandbox.",
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa*)",
+      "Read(**/.ssh/**)",
+      "Read(**/.aws/**)",
+      "Read(**/credentials*)",
+      "Read(**/.git-credentials)",
+      "Bash(rm -rf /*)",
+      "Bash(curl *| sh*)",
+      "Bash(curl *| bash*)",
+      "Bash(git push --force*)",
+      "Bash(npm publish*)",
+      "Bash(cargo publish*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(npm install*)",
+      "Bash(pnpm install*)",
+      "Bash(yarn add*)",
+      "Bash(pip install*)",
+      "Edit(**/.github/**)",
+      "Edit(**/Dockerfile)"
+    ]
+  },
+  "enableAllProjectMcpServers": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .atlas/scripts/guard_precommand.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .atlas/scripts/guard_precommand.py"
+          }
+        ]
+      }
+    ]
+  }
+}

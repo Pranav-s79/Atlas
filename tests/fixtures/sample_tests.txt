@@ -1,0 +1,4 @@
+tests/test_app.py::test_ok PASSED
+FAILED tests/test_app.py::test_broken
+1 failed, 3 passed in 0.42s
+E   AssertionError: expected 2 got 1

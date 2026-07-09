@@ -1,0 +1,53 @@
+{
+  "atlasManifestVersion": "1",
+  "name": "base",
+  "kind": "extension",
+  "version": "0.1.0",
+  "extends": [],
+  "provides": {
+    "skills": [
+      "atlas-intake-repo",
+      "atlas-plan-feature",
+      "atlas-build-verify",
+      "atlas-review-revise",
+      "atlas-evidence-gate"
+    ],
+    "agents": [
+      "atlas-verifier",
+      "atlas-security-reviewer",
+      "atlas-documentation-reviewer"
+    ],
+    "rules": ["safety.md", "conventions.md"],
+    "scripts": [
+      "guard_precommand.py",
+      "summarize_diff.py",
+      "summarize_logs.py",
+      "summarize_tests.py",
+      "check_context_bloat.py"
+    ],
+    "instructionFiles": ["CLAUDE.md", "AGENTS.md"]
+  },
+  "safety": {
+    "forbiddenFilePatterns": [
+      "**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/id_rsa*",
+      "**/.ssh/**", "**/.aws/**", "**/.gcp/**", "**/.npmrc", "**/.netrc",
+      "**/secrets*/**", "**/*.p12", "**/*.keystore", "**/credentials*",
+      "**/.git-credentials"
+    ],
+    "gatedCommands": ["git push", "deploy", "publish", "release"],
+    "approvalRequired": [
+      "dependency install/remove", "CI/CD edit", "enable MCP",
+      "delete tracked file"
+    ]
+  },
+  "settings": {
+    "claudeCode": { "path": ".claude/settings.json", "merge": "deep" },
+    "codex": { "path": ".codex/config.toml", "merge": "deep" }
+  },
+  "conflictPolicy": {
+    "safety": "union-strictest",
+    "settings": "later-wins-with-diff",
+    "names": "error-on-duplicate",
+    "instructionFragments": "append-never-overwrite"
+  }
+}

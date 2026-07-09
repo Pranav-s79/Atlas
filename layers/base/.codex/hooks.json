@@ -1,0 +1,11 @@
+{
+  "$comment": "Atlas base — Codex hooks. The same guard script used by Claude Code. Ignored in untrusted projects; see config.toml.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "command": ["python", ".atlas/scripts/guard_precommand.py"]
+      }
+    ]
+  }
+}
