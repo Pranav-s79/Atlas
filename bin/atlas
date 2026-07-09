@@ -53,13 +53,62 @@ cmd_audit() {
   target="${1:-$(pwd)}"
   [ -d "$target/.atlas" ] || die "no Atlas install found at $target"
   echo "== Atlas install at $target =="
+
   if [ -f "$target/.atlas/manifest.lock.json" ]; then
     echo "-- manifest.lock.json --"
     cat "$target/.atlas/manifest.lock.json"
+  else
+    echo "WARNING: .atlas/manifest.lock.json missing (install may be incomplete or hand-edited)"
   fi
-  echo "-- installed files --"
-  find "$target/.atlas" "$target/.claude" "$target/.codex" "$target/.agents" \
-    -type f 2>/dev/null | sed "s|$target/||" | sort
+
+  all_files=$(find "$target/.atlas" "$target/.claude" "$target/.codex" "$target/.agents" \
+    -type f 2>/dev/null | grep -v "/\.atlas/backups/")
+  n_files=$(printf '%s\n' "$all_files" | grep -c . || true)
+  n_skills=$(printf '%s\n' "$all_files" | grep -c "/skills/[^/]*/SKILL.md$" || true)
+  n_agents=$(printf '%s\n' "$all_files" | grep -c "/\.claude/agents/.*\.md$" || true)
+  n_scripts=$(printf '%s\n' "$all_files" | grep -c "/\.atlas/scripts/.*\.py$" || true)
+
+  echo "-- summary --"
+  echo "  installed files: $n_files"
+  echo "  skills detected: $n_skills"
+  echo "  agents detected: $n_agents"
+  echo "  scripts detected: $n_scripts"
+
+  echo "-- detected skills --"
+  printf '%s\n' "$all_files" | grep "/skills/[^/]*/SKILL.md$" | sed "s|$target/||" | sort \
+    || echo "  (none found)"
+
+  echo "-- detected agents --"
+  printf '%s\n' "$all_files" | grep "/\.claude/agents/.*\.md$" | sed "s|$target/||" | sort \
+    || echo "  (none found)"
+
+  echo "-- detected scripts --"
+  printf '%s\n' "$all_files" | grep "/\.atlas/scripts/.*\.py$" | sed "s|$target/||" | sort \
+    || echo "  (none found)"
+
+  echo "-- expected-file check --"
+  missing=0
+  for f in CLAUDE.md AGENTS.md .claude/settings.json .codex/config.toml \
+           .atlas/scripts/guard_precommand.py .atlas/evals/verify.py; do
+    if [ ! -e "$target/$f" ]; then
+      echo "  WARNING: expected file missing: $f"
+      missing=$((missing + 1))
+    fi
+  done
+  [ "$missing" -eq 0 ] && echo "  all core expected files present"
+
+  echo "-- local override check --"
+  if [ -d "$target/.atlas/backups" ]; then
+    n_backups=$(find "$target/.atlas/backups" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | grep -c . || true)
+    if [ "$n_backups" -gt 0 ]; then
+      echo "  NOTE: $n_backups backup snapshot(s) present under .atlas/backups/ --"
+      echo "  this repo had pre-existing or previously-installed files overwritten."
+      echo "  Diff a backup against the current file if you suspect a local edit was lost."
+    else
+      echo "  no backups present (no overwrite has occurred yet)"
+    fi
+  fi
+
   echo "-- guard patterns (read the source: .atlas/scripts/guard_precommand.py) --"
   echo "See docs/atlas/safety-policy.md and docs/atlas/audit.md."
 }

@@ -2,6 +2,10 @@
 **/.atlas/backups/
 **/.atlas/manifest.lock.json
 
+# Local, machine-generated dogfood report (regenerate with scripts/dogfood_repos.ps1)
+docs/validation/dogfood-report-local.md
+.atlas/reports/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
