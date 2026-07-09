@@ -3,31 +3,53 @@
 *A safe-by-default, token-lean agent stack for Claude Code and Codex. Plan,
 build, verify, gate.*
 
+## 30-second pitch
+
 Atlas installs one disciplined workflow into any repo with a single command:
-**intake → plan → build+verify → review → an evidence gate before anything is
-pushed or deployed.** It ships copied, auditable, project-local files — no
+repo intake → plan → build+verify → review → an evidence gate before anything
+is pushed or deployed. It ships copied, auditable, project-local files — no
 symlinks, no API keys, no MCP by default, no dependency installs without your
 say-so. Safety is enforced by hooks, not hope; token budgets are enforced by
-scripts, not advice; and `atlas verify` proves the guardrails fire before you
-trust them. Works on Claude Code **and** Codex.
+scripts, not advice; and `atlas verify` proves the guardrails work before you
+trust them. Works on Claude Code **and** Codex, from one source.
 
-> **Honesty up front.** Atlas *hardens common agent failure modes.* It is **not
-> a sandbox** and makes **no security guarantee**. See `SECURITY.md`.
+> **Honesty up front.** Atlas *hardens common agent failure modes.* It is
+> **not a security sandbox** and makes **no security guarantee**. See
+> `SECURITY.md`.
 
-## v0 scope
+## What Atlas is
 
-v0 ships the **base** layer only and proves the core thesis:
+- A small, opinionated installer that copies a fixed set of files into your
+  repo: instruction indexes, safety hooks, a token-budget checker, diff/log/
+  test summarizers, five loop skills, and three read-only reviewer agents.
+- Dual-target from one source: the same skills/agents/rules are authored once
+  and land in both `.claude/` (Claude Code) and `.codex/` (Codex).
+- Provable, not just documented: `atlas verify` runs a fixed set of checks
+  against an installed repo and prints PASS/FAIL for each.
 
-- copied local install (no symlinks, no runtime downloads)
-- Claude Code **and** Codex support from one source
-- a deterministic safety guard (`PreToolUse`)
-- a token-budget checker
-- diff / log / test summarizers
-- an evidence gate before push/deploy/publish
-- `atlas verify` setup evals that prove the guards fire
+## What Atlas is not
 
-Not in v0 (roadmap): fullstack / hardware / ML profiles, MCP, Headroom, a
-marketplace, any public package.
+- Not a security sandbox, and not a guarantee your repo is secure.
+- Not a marketplace, a component catalog, or a general skill library.
+- Not fullstack/hardware/ML profiles — v0 and v0.1 ship **base only**.
+- Not MCP, not a proxy, not a dashboard, not a multi-agent orchestration
+  framework. See `docs/atlas/ecosystem-boundaries.md` for the full list and
+  the reasoning behind each boundary.
+
+## v0 / v0.1 scope
+
+**v0** proved the core thesis: copied local install, Claude Code + Codex
+support, a deterministic safety guard, a token-budget checker, summarizers, an
+evidence gate, and `atlas verify` setup evals.
+
+**v0.1** (this release) hardens v0 without adding product surface: CI on
+Windows + Ubuntu, an explicit backup-path test (the earlier manual test never
+actually hit a file collision — this one forces it), a dogfood script against
+five real public repos, a richer `atlas audit`, and public repo hygiene
+(license, changelog, contributing guide, roadmap).
+
+Not in v0.1 (see `ROADMAP.md`): fullstack/hardware/ML profiles, MCP, Headroom,
+a marketplace, `atlas update`.
 
 ## Install into a repo
 
@@ -35,13 +57,97 @@ marketplace, any public package.
 # clone-and-run (recommended — read it first)
 git clone https://github.com/Pranav-s79/Atlas
 Atlas/bin/atlas install --recipe base --target /path/to/your/repo
-cd /path/to/your/repo && atlas verify   # or: python .atlas/evals/verify.py .
+```
+
+```powershell
+# Windows / PowerShell (bin/atlas is POSIX sh; invoke it via bash, which
+# ships with Git for Windows)
+git clone https://github.com/Pranav-s79/Atlas
+bash Atlas/bin/atlas install --recipe base --target "C:\path\to\your\repo"
 ```
 
 The installer copies files only. It uses **no** sudo, installs **nothing**
 globally, adds **no** API keys, enables **no** MCP, and touches **no**
 dependencies. It backs up any file it would overwrite into
-`.atlas/backups/<timestamp>/` and writes `.atlas/manifest.lock.json`.
+`.atlas/backups/<timestamp>/` and writes `.atlas/manifest.lock.json`. It runs
+`atlas verify` automatically at the end of install.
+
+## Verify command
+
+```sh
+atlas verify /path/to/your/repo
+# or, without the CLI wrapper:
+python .atlas/evals/verify.py /path/to/your/repo
+```
+
+`atlas verify` proves — not just claims — that the guardrails fire: expected
+files exist, instruction/skill files are under their size budget, a forbidden
+command is blocked, a forbidden secret path is blocked, the summarizers
+produce output, and the evidence gate refuses a push without evidence.
+
+## Safety posture
+
+Safety is enforced by a deterministic `PreToolUse` guard
+(`.atlas/scripts/guard_precommand.py`), not by prose in an instruction file.
+Three tiers: **hard-block** (secrets, destructive commands, force-push — no
+override), **gated** (`git push`/deploy/publish/release — blocked until the
+evidence gate passes), and **approval-required** (dependency installs, CI
+edits, enabling MCP — pause and ask). Full policy in
+`docs/atlas/safety-policy.md`.
+
+**Atlas hardens common agent failure modes. It is not a sandbox.** A
+determined local user, or an untrusted Codex project (Codex ignores project
+`.codex/` layers there), can bypass local guardrails. See `SECURITY.md`.
+
+## No API keys / no MCP by default
+
+Nothing in Atlas requires an API key. MCP is off in both
+`.claude/settings.json` and `.codex/config.toml`. Any future MCP support would
+be opt-in, named per-server, and documented with a risk note — never a
+default (see `docs/atlas/future-integrations.md`).
+
+## Evidence gate
+
+The signature guardrail. Before any push, deploy, publish, or release, the
+`atlas-evidence-gate` skill must assemble a real diff summary, real test
+results, the files changed, known risks, and the exact command — then stop and
+wait for human approval. The guard hook enforces this mechanically: a bare
+`git push` exits 2 (blocked) unless the gate has explicitly passed.
+
+## Token-budget enforcement
+
+Hard line/token limits on every instruction file, skill body, rule, and agent
+— enforced by `check_context_bloat.py`, not left to discipline. Noisy tool
+output (diffs, logs, test runs) is summarized by small, deterministic,
+stdlib-only scripts *before* it reaches the model, instead of being read in
+raw. No proxy, no model download, no third-party dependency.
+
+## Validation status
+
+| Target | Type | Result |
+|---|---|---|
+| Empty repo | Synthetic | atlas verify: 6/6 PASS |
+| `HIF Detection` | Real, messy Python research repo | atlas verify: 6/6 PASS; summarizers run against real diff/log/pytest output |
+| `Atlastest` | Dedicated dogfood repo | atlas verify: 6/6 PASS; no self-install recursion |
+| Backup-path test (`tests/test_backup_path.sh`) | Synthetic, forced double-install | Backup dir created, backed-up content verified byte-identical, verify passes after reinstall |
+| 5 public repos (`scripts/dogfood_repos.ps1`) | Real, unrelated (Python/RTL/Node) | install/verify/audit: 5/5 PASS each |
+
+Full detail, exact commands, and known limitations:
+[`docs/atlas-v0-test-plan.md`](docs/atlas-v0-test-plan.md). CI wires the
+repeatable checks into every push/PR: `.github/workflows/ci.yml`.
+
+## Dogfood repo examples
+
+```powershell
+# Clones (shallow) and validates against 5 real public repos, if not already present:
+.\scripts\dogfood_repos.ps1
+```
+
+Repos used: `karpathy/micrograd`, `YosysHQ/picorv32`,
+`mdn/express-locallibrary-tutorial`, `pallets/flask`, `expressjs/express`.
+Only `atlas install` / `atlas verify` / `atlas audit` are run against them —
+never `npm install`, `pip install`, `make`, or a test runner. Writes a local,
+gitignored report to `docs/validation/dogfood-report-local.md`.
 
 ## CLI
 
@@ -49,7 +155,10 @@ dependencies. It backs up any file it would overwrite into
 atlas install --recipe base [--target DIR]   copy the base layer into a repo
 atlas verify [DIR]                            run the setup evals
 atlas list                                    list layers / recipes
-atlas audit [DIR]                             show what is installed
+atlas audit [DIR]                             show what is installed (manifest,
+                                               file counts, detected skills/
+                                               agents/scripts, missing-file and
+                                               local-override warnings)
 ```
 
 ## What lands in your repo
@@ -75,15 +184,23 @@ the signature guardrail.
 
 ```
 atlas/
-├── README.md  SECURITY.md
+├── README.md  SECURITY.md  LICENSE  CHANGELOG.md  ROADMAP.md  CONTRIBUTING.md
 ├── install.sh                 copy-only installer
 ├── bin/atlas                  thin CLI (install | verify | list | audit)
-├── layers/base/               the only v0 layer (see tree above)
-├── tests/fixtures/            inputs the setup evals exercise
-└── docs/research/             the design dossier
+├── layers/base/               the only v0/v0.1 layer (see tree above)
+├── tests/                     fixtures + the backup-path validation script
+├── scripts/dogfood_repos.ps1  public-repo dogfood helper (Windows)
+├── .github/workflows/ci.yml   CI: verify, install, backup-path, bloat, guard
+└── docs/
+    ├── research/               the design dossier
+    ├── validation/             the v0.1 validation plan + local dogfood report
+    ├── atlas-v0-test-plan.md   manual validation log, exact commands, limitations
+    └── atlas/                  ecosystem boundaries, future integrations, safety policy
 ```
 
 ## Research
 
 The design rationale, ecosystem survey, and risk register live in
-`docs/research/atlas-research-dossier.md`.
+`docs/research/atlas-research-dossier.md`. Scope boundaries and what's
+deliberately deferred: `docs/atlas/ecosystem-boundaries.md` and
+`docs/atlas/future-integrations.md`.

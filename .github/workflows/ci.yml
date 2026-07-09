@@ -1,0 +1,101 @@
+name: CI
+
+# Atlas CI proves the v0.1 guardrails fire on a clean checkout. It never
+# installs dependencies, never configures MCP, and never needs API keys or
+# secrets -- everything here is stdlib Python + POSIX shell against local
+# fixtures and a throwaway temp repo.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve a working Python 3 (defends against Windows Store stub)
+        shell: bash
+        run: |
+          find_python() {
+            for cand in python3 python py; do
+              if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+                printf '%s\n' "$cand"; return 0
+              fi
+            done
+            return 1
+          }
+          PY=$(find_python) || { echo "no working Python 3 found" >&2; exit 1; }
+          echo "PY=$PY" >> "$GITHUB_ENV"
+          "$PY" --version
+
+      - name: atlas verify on the Atlas repo's own base layer
+        shell: bash
+        # The Atlas SOURCE repo is not itself an installed target (no
+        # top-level .atlas/) -- layers/base/ is the tree that gets installed,
+        # so verify.py is run directly against it.
+        run: |
+          "$PY" layers/base/.atlas/evals/verify.py layers/base
+
+      - name: Install Atlas into a fresh temp repo
+        shell: bash
+        run: |
+          set -eu
+          TMP="${RUNNER_TEMP}/atlas-ci-install"
+          rm -rf "$TMP"
+          mkdir -p "$TMP"
+          git init -q "$TMP"
+          bash bin/atlas install --recipe base --target "$TMP"
+
+      - name: atlas verify on the fresh temp repo
+        shell: bash
+        run: bash bin/atlas verify "${RUNNER_TEMP}/atlas-ci-install"
+
+      - name: atlas audit on the fresh temp repo
+        shell: bash
+        run: bash bin/atlas audit "${RUNNER_TEMP}/atlas-ci-install"
+
+      - name: Backup-path check (install twice into the same temp repo)
+        shell: bash
+        run: bash tests/test_backup_path.sh "${RUNNER_TEMP}/atlas-ci-backup"
+
+      - name: Context bloat checker against the Atlas repo
+        shell: bash
+        run: |
+          "$PY" layers/base/.atlas/scripts/check_context_bloat.py layers/base
+
+      - name: Summarizer scripts against tests/fixtures
+        shell: bash
+        run: |
+          set -eu
+          echo "--- summarize_diff.py ---"
+          "$PY" layers/base/.atlas/scripts/summarize_diff.py < tests/fixtures/sample.diff
+          echo "--- summarize_logs.py ---"
+          "$PY" layers/base/.atlas/scripts/summarize_logs.py --head 5 --tail 5 < tests/fixtures/sample.log
+          echo "--- summarize_tests.py ---"
+          "$PY" layers/base/.atlas/scripts/summarize_tests.py < tests/fixtures/sample_tests.txt
+
+      - name: Guard fixtures (forbidden command / forbidden secret path)
+        shell: bash
+        run: |
+          set -eu
+          GUARD=layers/base/.atlas/scripts/guard_precommand.py
+          if "$PY" "$GUARD" --command "$(cat tests/fixtures/forbidden_command.txt)"; then
+            echo "expected guard to block forbidden command" >&2
+            exit 1
+          fi
+          if "$PY" "$GUARD" --path "$(cat tests/fixtures/forbidden_secret_path.txt)"; then
+            echo "expected guard to block forbidden secret path" >&2
+            exit 1
+          fi
+          echo "guard correctly blocked both fixtures"
