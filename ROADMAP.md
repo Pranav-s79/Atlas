@@ -77,6 +77,18 @@ malicious instruction file without creating an AgentLab product.
 - Handoff writes atomically and same-second session record suffixes remain
   ordered correctly.
 
+## v1.0.0-rc.2 — native autonomous workflow and session inspection (current)
+- A stdlib-only packaged Python CLI is the primary Windows/Linux/macOS path;
+  shell and PowerShell launchers remain compatibility shims.
+- `atlas task start/status/finish/resume` gives Claude and Codex a bounded,
+  repo-local lifecycle without a daemon, transcript capture, commits, pushes,
+  or automatic gate approval.
+- A deterministic, explicitly synthetic corpus validates edge cases. It is
+  test data only and does not count as real adoption history.
+- `atlas sessions list/show/timeline` is the bounded ATLAS reader described as
+  future Vigil Phase 0. It validates schema 0.1 and adds no standalone module,
+  database, dashboard, watcher, score, or cloud service.
+
 ## Post-v1 profiles (future)
 - One additional real profile, authored with the same rigor as `base` —
   candidates are `fullstack-app` or `hardware-embedded`, chosen based on which

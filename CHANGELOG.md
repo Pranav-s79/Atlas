@@ -3,9 +3,27 @@
 All notable changes to Atlas are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased] — v1.2.0
+## [Unreleased] — v1.0.0-rc.2
 
 ### Added
+- **Native Python package and console command.** `pyproject.toml` installs the
+  dependency-free `atlas` entry point; `python -m atlas_cli` is the module
+  fallback. The Python installer is authoritative and the shell/PowerShell
+  source launchers are compatibility shims.
+- **Autonomous bounded lifecycle.** `atlas task start/status/finish/resume`
+  composes readiness, Dossier, evidence, schema-0.1 sessions, and handoff
+  primitives with versioned `.atlas/task/active.json` state. It never stores
+  transcripts, commits, pushes, or approves gated actions.
+- **ATLAS session inspection / future Vigil Phase 0.** `atlas sessions list`,
+  `show`, and `timeline` validate schema 0.1, report malformed/future records,
+  provide bounded deterministic text/JSON, and support agent/status/risk
+  filters. No standalone future module was created.
+- **Native validation harness.** `python tools/validate.py` covers every command
+  happy/failure path and full lifecycle scenarios on disposable Git repos.
+- **Generated deterministic corpus.** `tools/generate_synthetic_fixtures.py`
+  creates and checks explicitly synthetic artifacts for all session-reader
+  edge cases, including a 105-session archive. These fixtures are mechanical
+  test data, not real usage or production-history evidence.
 - **The 3-command flow: `atlas start` / `atlas check` / `atlas done`.**
   Thin wrappers (`.atlas/scripts/atlas_flow.py`) over the existing full
   commands: `start "task"` runs doctor + the Dossier and saves the task to
@@ -31,6 +49,11 @@ All notable changes to Atlas are recorded here. Format loosely follows
   reaches verified) so future auditor changes surface here deliberately.
 
 ### Fixed
+- Newly created files inside wholly untracked directories are enumerated with
+  `git status --untracked-files=all`, so paths such as a new
+  `.github/workflows/ci.yml` retain high-risk classification.
+- The compatibility test runner no longer uses `shell=True`; executable and
+  Windows command-shim invocation is explicit.
 - `atlas check` runs plain `pytest` instead of `pytest -q`: quiet mode
   suppresses the summary banner the evidence auditor uses to recognize the
   runner, so `-q` output could never reach `verified`.
