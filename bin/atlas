@@ -206,6 +206,16 @@ cmd_update() {
   "$PY" "$BASE_LAYER/.atlas/scripts/atlas_update.py" --source "$BASE_LAYER" "$target"
 }
 
+# --- short flow: start / check / done (thin wrappers over atlas_flow.py) ------
+# These default the target to the current directory and forward the rest of the
+# arguments to atlas_flow.py, which composes context / evidence / handoff and
+# remembers the task in .atlas/.current-task.
+cmd_flow() {
+  sub="$1"; shift
+  target="$(pwd)"
+  "$PY" "$BASE_LAYER/.atlas/scripts/atlas_flow.py" "$sub" "$target" "$@"
+}
+
 cmd_install() {
   recipe="base"
   target="$(pwd)"
@@ -234,8 +244,11 @@ main() {
     evidence) cmd_evidence "$@" ;;
     handoff)  cmd_handoff "$@" ;;
     update)   cmd_update "$@" ;;
+    start)    cmd_flow start "$@" ;;
+    check)    cmd_flow check "$@" ;;
+    done)     cmd_flow done "$@" ;;
     -h|--help|help)
-      echo "usage: atlas {install --recipe base|verify|list|audit|doctor|context|evidence|handoff|update} [DIR]" ;;
+      echo "usage: atlas {start \"task\"|check|done|install --recipe base|verify|list|audit|doctor|context|evidence|handoff|update} [DIR]" ;;
     *) die "unknown command: $sub (try: atlas --help)" ;;
   esac
 }

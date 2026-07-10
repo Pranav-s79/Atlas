@@ -30,6 +30,40 @@ Atlas is intentionally not an agent runner, sandbox, dashboard, daemon,
 marketplace, MCP client, vector database, cloud service, or multi-agent
 orchestrator. It does not run your tests, push code, or deploy anything.
 
+## Quick start (3 commands)
+
+Install once, then drive a task with three short commands — no clone, no long
+paths, no repeated flags. Run these **from inside the repo you want Atlas in**;
+`--target` defaults to the current directory.
+
+**Windows (PowerShell):**
+
+```powershell
+cd C:\path\to\your\repo
+iwr https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.ps1 -OutFile "$env:TEMP\atlas-bootstrap.ps1"; & "$env:TEMP\atlas-bootstrap.ps1"
+
+.\atlas.ps1 start "Add rate limiting to the API"   # doctor + Dossier; saves the task
+.\atlas.ps1 check                                   # auto-runs your tests -> evidence
+.\atlas.ps1 done                                    # writes the handoff
+```
+
+**macOS / Linux / Git Bash:**
+
+```sh
+cd /path/to/your/repo
+curl -fsSL https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.sh -o /tmp/atlas-bootstrap.sh; sh /tmp/atlas-bootstrap.sh
+
+sh .atlas/atlas start "Add rate limiting to the API"
+sh .atlas/atlas check
+sh .atlas/atlas done
+```
+
+`start` saves the task in `.atlas/.current-task`, so `check` and `done` never
+need it repeated. `check` auto-detects `npm test` / `pytest` (override with
+`--cmd "…"`); `done` auto-writes a note from the evidence result (override by
+passing your own note). The full commands (`context`, `evidence`, `handoff`,
+`doctor`, `audit`, …) still work unchanged — see [A typical workflow](#a-typical-workflow).
+
 ## Install
 
 ### No-clone bootstrap

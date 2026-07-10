@@ -1,0 +1,9 @@
+--- FAIL: TestCreateUser (0.03s)
+    user_test.go:52: expected status 201, got 500
+    user_test.go:53: body: {"error":"pq: null value in column \"tenant_id\""}
+--- FAIL: TestCreateUser_DuplicateEmail (0.02s)
+    user_test.go:71: expected ErrDuplicate, got nil
+FAIL
+FAIL	github.com/acme/reportd/internal/api	0.219s
+ok  	github.com/acme/reportd/internal/store	1.187s
+FAIL

@@ -1,0 +1,13 @@
+> provet-sync@0.9.2 test
+> mocha --reporter spec
+
+  SyncQueue
+    ✓ drains pending jobs in order
+    ✓ retries a failed job with backoff (102ms)
+    ✓ gives up after maxRetries
+
+  ConflictResolver
+    ✓ prefers the newer record on timestamp tie-break
+    ✓ merges non-overlapping field edits
+
+  14 passing (230ms)

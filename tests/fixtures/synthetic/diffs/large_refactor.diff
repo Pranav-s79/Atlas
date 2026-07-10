@@ -1,0 +1,31 @@
+diff --git a/src/core/engine.py b/src/core/engine/runner.py
+similarity index 87%
+rename from src/core/engine.py
+rename to src/core/engine/runner.py
+index 42ab1ce..90cd233 100644
+--- a/src/core/engine.py
++++ b/src/core/engine/runner.py
+@@ -1,9 +1,9 @@
+-"""Engine entry points."""
++"""Engine runner (moved from core/engine.py in the 2.0 split)."""
+ from .config import EngineConfig
+-from .pipeline import build_pipeline
++from .stages import build_pipeline
+diff --git a/src/core/pipeline.py b/src/core/engine/stages.py
+similarity index 91%
+rename from src/core/pipeline.py
+rename to src/core/engine/stages.py
+index 77aa910..cc01f42 100644
+--- a/src/core/pipeline.py
++++ b/src/core/engine/stages.py
+@@ -4,7 +4,7 @@ from typing import Iterable
+-def build_pipeline(cfg) -> Iterable:
++def build_pipeline(cfg: "EngineConfig") -> Iterable:
+     stages = []
+diff --git a/src/core/__init__.py b/src/core/__init__.py
+index 1f38c02..8e77aa1 100644
+--- a/src/core/__init__.py
++++ b/src/core/__init__.py
+@@ -1,3 +1,3 @@
+-from .engine import Engine
++from .engine.runner import Engine

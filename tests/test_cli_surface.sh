@@ -9,7 +9,7 @@ ATLAS_ROOT=$(CDPATH= cd -- "$HERE/.." && pwd)
 help=$(sh "$ATLAS_ROOT/bin/atlas" --help)
 fail=0
 
-for command in install verify list audit doctor context evidence handoff update; do
+for command in install verify list audit doctor context evidence handoff update start check done; do
   if printf '%s\n' "$help" | grep -q "${command}"; then
     echo "PASS: help lists atlas $command"
   else

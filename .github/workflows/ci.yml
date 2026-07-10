@@ -132,6 +132,11 @@ jobs:
         shell: bash
         run: bash tests/test_evidence_auditor.sh "${RUNNER_TEMP}/atlas-ci-evidence-auditor"
 
+      - name: Synthetic fixture corpus (31 hand-authored cases through the real pipeline)
+        shell: bash
+        run: |
+          "$PY" tests/test_synthetic_fixtures.py
+
       - name: Frozen v1 CLI surface
         shell: bash
         run: bash tests/test_cli_surface.sh

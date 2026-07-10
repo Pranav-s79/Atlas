@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "0.1",
+  "sessionId": "2026-07-07T09-03-55Z",
+  "timestamp": "2026-07-07T09:03:55Z",
+  "repoRoot": "C:\\dev\\acme-api",
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Migrate invoice engine to async SQLAlchemy"
+  },
+  "agent": {
+    "adapter": "codex",
+    "name": "Codex"
+  },
+  "git": {
+    "branch": "feat/async-billing",
+    "commitBefore": "d31e77b",
+    "commitAfter": null,
+    "dirtyBefore": true,
+    "dirtyAfter": null
+  },
+  "changedFiles": [
+    {
+      "path": "src/billing/engine.py",
+      "status": "modified",
+      "riskTier": "low",
+      "riskReason": ""
+    },
+    {
+      "path": "src/billing/migrations/0042_async_pool.py",
+      "status": "added",
+      "riskTier": "high",
+      "riskReason": "schema changes are often irreversible"
+    }
+  ],
+  "tests": {
+    "required": [
+      "pytest -q"
+    ],
+    "detectedCommands": [],
+    "missing": [
+      "pytest -q"
+    ],
+    "result": "unknown",
+    "status": "missing_evidence"
+  },
+  "evidence": {
+    "status": "missing_evidence",
+    "reportPath": ".atlas/evidence/evidence-latest.md",
+    "missingEvidence": [
+      "test output was not supplied or discovered; Atlas did not run tests"
+    ],
+    "policyViolations": [],
+    "unsupportedClaims": [],
+    "warnings": [
+      "session-limit checkpoint: work is NOT verified"
+    ]
+  },
+  "handoff": {
+    "created": true,
+    "path": ".atlas/handoff/latest.md"
+  },
+  "assumptions": [
+    "connection pool sizing left at default; revisit under load"
+  ],
+  "notes": [
+    "checkpoint written at ~92% context; engine converted, tests not run"
+  ]
+}

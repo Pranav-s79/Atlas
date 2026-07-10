@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.9, pytest-8.2.0, pluggy-1.5.0
+rootdir: /home/dev/acme-api
+configfile: pyproject.toml
+plugins: cov-5.0.0, asyncio-0.23.7
+collected 12 items
+
+tests/test_rate_limit.py ........                                        [ 66%]
+tests/test_middleware.py ....                                            [100%]
+
+============================== 12 passed in 3.42s ==============================

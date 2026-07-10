@@ -1,0 +1,22 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.90s
+     Running unittests src/lib.rs (target/debug/deps/telemetry-9f2c1a)
+
+running 9 tests
+test ring::tests::wraps_at_capacity ... ok
+test codec::tests::round_trips_span ... FAILED
+test codec::tests::rejects_truncated_frame ... FAILED
+test sink::tests::flushes_on_interval ... ok
+
+failures:
+
+---- codec::tests::round_trips_span stdout ----
+thread 'codec::tests::round_trips_span' panicked at src/codec.rs:88:9:
+assertion `left == right` failed
+  left: Span { id: 7, dur_us: 1200 }
+ right: Span { id: 7, dur_us: 0 }
+
+failures:
+    codec::tests::rejects_truncated_frame
+    codec::tests::round_trips_span
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

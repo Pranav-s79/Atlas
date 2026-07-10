@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.9, pytest-8.2.0, pluggy-1.5.0
+rootdir: /home/dev/acme-api
+collected 12 items
+
+tests/test_rate_limit.py ....F..F                                        [ 66%]
+tests/test_middleware.py ....                                            [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_burst_limit_returns_429 _________________________
+
+    def test_burst_limit_returns_429():
+        client = make_client(limit=5)
+        for _ in range(5):
+            assert client.get("/api/reports").status_code == 200
+>       assert client.get("/api/reports").status_code == 429
+E       assert 200 == 429
+E        +  where 200 = <Response [200]>.status_code
+
+tests/test_rate_limit.py:41: AssertionError
+____________________________ test_window_resets ________________________________
+
+    def test_window_resets():
+>       assert limiter.remaining("10.0.0.7") == 5
+E       AssertionError: assert 4 == 5
+
+tests/test_rate_limit.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rate_limit.py::test_burst_limit_returns_429 - assert 200 == 429
+FAILED tests/test_rate_limit.py::test_window_resets - AssertionError: assert 4 == 5
+========================= 2 failed, 10 passed in 3.87s =========================

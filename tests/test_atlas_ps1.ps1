@@ -85,7 +85,7 @@ try {
     $audit = (& $Atlas audit $repo) -join "`n"
     Check "audit exits 0" ($LASTEXITCODE -eq 0)
     Check "audit detects 3 agents" ($audit -match "agents detected: 3") $audit
-    Check "audit detects 12 scripts" ($audit -match "scripts detected: 12")
+    Check "audit detects 13 scripts" ($audit -match "scripts detected: 13")
     Check "audit detects 10 skills" ($audit -match "skills detected: 10")
 
     # --- evidence: no pipe => missing_evidence, no hang -----------------------

@@ -1,0 +1,6 @@
+npm ERR! Missing script: "test"
+npm ERR!
+npm ERR! To see a list of scripts, run:
+npm ERR!   npm run
+npm ERR! A complete log of this run can be found in:
+npm ERR!   /home/dev/.npm/_logs/2026-07-08T14_22_09_113Z-debug-0.log
