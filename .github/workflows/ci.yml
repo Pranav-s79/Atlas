@@ -30,7 +30,12 @@ jobs:
           python-version: "3.12"
 
       - name: Install native ATLAS CLI from the checkout
-        run: python -m pip install -e .
+        # setuptools is installed explicitly: setup-python 3.12+ ships pip
+        # without it, and tools/package_smoke.py builds with
+        # --no-build-isolation, which needs the backend importable.
+        run: |
+          python -m pip install --upgrade setuptools
+          python -m pip install -e .
 
       - name: Native cross-platform command and lifecycle validation
         run: python tools/validate.py

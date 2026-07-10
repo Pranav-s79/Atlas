@@ -26,6 +26,20 @@ def run(command: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
 
 
 def main() -> int:
+    # The venv below reuses this interpreter's build backend so the install
+    # stays offline (--no-build-isolation). Python 3.12+ no longer bundles
+    # setuptools with pip, so fail with instructions instead of letting pip
+    # raise BackendUnavailable mid-build.
+    try:
+        import setuptools  # noqa: F401
+    except ModuleNotFoundError:
+        print(
+            "package smoke: setuptools is not importable from this "
+            "interpreter, and the offline --no-build-isolation install "
+            "needs it. Run `python -m pip install setuptools` first.",
+            file=sys.stderr,
+        )
+        return 2
     with tempfile.TemporaryDirectory(prefix="atlas package smoke ") as temporary:
         base = Path(temporary)
         environment = base / "venv"
