@@ -136,6 +136,10 @@ jobs:
         shell: bash
         run: bash tests/test_cli_surface.sh
 
+      - name: Curl bootstrap archive install
+        shell: bash
+        run: bash tests/test_curl_bootstrap.sh "${RUNNER_TEMP}/atlas-ci-curl-bootstrap"
+
       - name: Context bloat checker against the Atlas repo
         shell: bash
         run: |
