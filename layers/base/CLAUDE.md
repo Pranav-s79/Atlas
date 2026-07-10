@@ -36,6 +36,9 @@ Do not rely on chat memory; repo artifacts are the handoff. Starting: run
 `atlas context` — it embeds the latest handoff and the definition of done.
 Ending: `atlas evidence . --task "<task>" --agent "Claude Code"` (writes a
 session record), then `atlas handoff . --note "<what you did>"`.
+If a context/session limit is near before evidence is ready, write an explicit
+non-verifying checkpoint instead: `atlas handoff . --checkpoint --task
+"<task>" --agent "Claude Code" --note "<safe resume point>"`.
 
 ## Verify the setup
 Run `python .atlas/evals/verify.py` (or `atlas verify`) to prove the guardrails

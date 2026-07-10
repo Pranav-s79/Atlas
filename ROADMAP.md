@@ -70,6 +70,13 @@ malicious instruction file without creating an AgentLab product.
 - Do not add profiles, MCP, dashboards, swarms, telemetry, or future Arx
   modules as release-readiness work.
 
+## v1.1 — continuity hardening (this development branch)
+- Manual `atlas handoff --checkpoint` snapshots unfinished work before an
+  agent session limit. The next agent resumes from Dossier, handoff, and Git
+  state; there is deliberately no daemon, transcript capture, or auto-save.
+- Handoff writes atomically and same-second session record suffixes remain
+  ordered correctly.
+
 ## Post-v1 profiles (future)
 - One additional real profile, authored with the same rigor as `base` —
   candidates are `fullstack-app` or `hardware-embedded`, chosen based on which

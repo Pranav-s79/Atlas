@@ -34,29 +34,49 @@ orchestrator. It does not run your tests, push code, or deploy anything.
 
 ### No-clone bootstrap
 
-Download the reviewed bootstrap script, then run it against an existing target
+Download the reviewed bootstrap script and run it against an existing target
 directory. It downloads an Atlas source archive to a temporary directory and
 delegates to the standard copy-only installer.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.sh \
-  -o /tmp/atlas-bootstrap.sh \
-  && sh /tmp/atlas-bootstrap.sh --target /path/to/your/repo
+**Windows (PowerShell 5.1 or 7+)** — one line, no Git Bash, no curl, no tar:
+
+```powershell
+iwr https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.ps1 -OutFile "$env:TEMP\atlas-bootstrap.ps1"; & "$env:TEMP\atlas-bootstrap.ps1" -Target C:\path\to\your\repo
 ```
 
-For a reproducible release install, download the bootstrap from that release
-tag and pass the matching archive ref:
+**macOS / Linux / Git Bash** — one line (`;` chains the download and run so it
+works in every shell, including PowerShell where `&&` is a syntax error):
 
 ```sh
-sh /tmp/atlas-bootstrap.sh \
-  --target /path/to/your/repo \
-  --ref refs/tags/v1.0.0
+curl -fsSL https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.sh -o /tmp/atlas-bootstrap.sh; sh /tmp/atlas-bootstrap.sh --target /path/to/your/repo
 ```
 
-Atlas does not recommend `curl | sh`. Review the downloaded script, and prefer
-a fixed tag or commit when repeatability matters.
+For a reproducible release install, pass the matching archive ref:
+
+```powershell
+# PowerShell
+& "$env:TEMP\atlas-bootstrap.ps1" -Target C:\path\to\your\repo -Ref refs/tags/v1.0.0
+```
+
+```sh
+# POSIX shell
+sh /tmp/atlas-bootstrap.sh --target /path/to/your/repo --ref refs/tags/v1.0.0
+```
+
+Atlas does not recommend piping a download straight into a shell. Review the
+downloaded script, and prefer a fixed tag or commit when repeatability matters.
 
 ### Clone and run
+
+**Windows (PowerShell):**
+
+```powershell
+git clone https://github.com/Pranav-s79/Atlas
+cd Atlas
+.\bin\atlas.ps1 install --recipe base --target C:\path\to\your\repo
+```
+
+**macOS / Linux / Git Bash:**
 
 ```sh
 git clone https://github.com/Pranav-s79/Atlas
@@ -64,8 +84,9 @@ cd Atlas
 sh bin/atlas install --recipe base --target /path/to/your/repo
 ```
 
-On Windows, run the same commands from Git Bash. Atlas requires Python 3;
-the optional bootstrap also requires `curl` and `tar`.
+Atlas requires Python 3. The PowerShell entry point (`bin\atlas.ps1`,
+`bootstrap.ps1`) needs nothing else — it uses built-in cmdlets to download and
+unzip. The POSIX bootstrap additionally requires `curl` and `tar`.
 
 The installer backs up files it would overwrite under `.atlas/backups/`, writes
 `.atlas/manifest.lock.json`, and runs setup verification before it succeeds.
@@ -73,15 +94,34 @@ It never uses sudo, installs dependencies, configures API keys, or enables MCP.
 
 ## A typical workflow
 
-The `bin/atlas` wrapper lives in the Atlas source checkout. If you keep that
-checkout, use it as the command below. Installed repos always retain the
-underlying Python scripts in `.atlas/scripts/` and the evaluator in
-`.atlas/evals/`.
+The `atlas` launcher lives in the Atlas source checkout: `bin\atlas.ps1` on
+Windows, `bin/atlas` on POSIX. Installed repos always retain the underlying
+Python scripts in `.atlas/scripts/` and the evaluator in `.atlas/evals/`, so
+you can also call those directly. The context pack these commands produce is
+the **Dossier**: the smallest sufficient, read-once context for a session.
+
+**Windows (PowerShell):**
+
+```powershell
+$Atlas = "C:\path\to\Atlas\bin\atlas.ps1"
+
+# Start with focused repository context (the Dossier).
+& $Atlas context C:\path\to\your\repo --task "Add rate limiting"
+
+# Make the change and run the real project tests yourself, then capture them.
+pytest -q > tests.log
+Get-Content tests.log | & $Atlas evidence C:\path\to\your\repo --task "Add rate limiting" --agent "Codex"
+
+# Read evidence and create a compact continuation summary.
+& $Atlas handoff C:\path\to\your\repo --note "Added and tested rate limiting"
+```
+
+**macOS / Linux / Git Bash:**
 
 ```sh
 ATLAS=/path/to/Atlas/bin/atlas
 
-# Start with focused repository context.
+# Start with focused repository context (the Dossier).
 sh "$ATLAS" context /path/to/your/repo --task "Add rate limiting"
 
 # Make the change and run the real project tests yourself.
@@ -91,6 +131,20 @@ pytest -q | sh "$ATLAS" evidence /path/to/your/repo \
 # Read evidence and create a compact continuation summary.
 sh "$ATLAS" handoff /path/to/your/repo --note "Added and tested rate limiting"
 ```
+
+If the session is nearing its limit before tests/evidence are ready, write a
+non-verifying progress checkpoint instead:
+
+```sh
+sh "$ATLAS" handoff /path/to/your/repo --checkpoint \
+  --task "Add rate limiting" --agent "Codex" \
+  --note "Middleware is wired; tests and error paths remain"
+```
+
+The next Claude/Codex session runs `atlas context`, reads the checkpoint
+handoff, inspects Git diff, and produces fresh evidence after resuming. Atlas
+cannot recover private chat state after an abrupt expiry that happened before a
+checkpoint; see [continuity](docs/atlas/continuity.md) for recovery steps.
 
 If you used the no-clone bootstrap, invoke the installed scripts directly:
 
@@ -152,6 +206,7 @@ Evidence statuses are deliberately factual:
 
 ## Documentation
 
+- [Windows / PowerShell quick start](docs/atlas/windows-quickstart.md)
 - [Evidence gate](docs/atlas/evidence-gate.md)
 - [Claude Code workflow](docs/atlas/claude-workflow.md)
 - [Codex workflow](docs/atlas/codex-workflow.md)

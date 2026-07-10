@@ -53,6 +53,11 @@ under `.agents/skills/`. Noisy output goes through
 atlas handoff . --note "<one line: what was done>"
 ```
 
+If Codex is approaching a session limit before the tests/evidence step, do not
+claim completion. Write `atlas handoff . --checkpoint --task "<task>" --agent
+"Codex" --note "<safe resume point>"`, then let the next session cold-start
+from the Dossier and Git diff.
+
 The next session — Codex, Claude Code, or a human — cold-starts from
 `atlas context` again. See `docs/atlas/continuity.md` for the full
 Claude <-> Codex continuity model.

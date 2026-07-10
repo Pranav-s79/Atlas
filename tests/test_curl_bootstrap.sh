@@ -39,7 +39,7 @@ PATH="$TMP/bin:$PATH" ATLAS_TEST_ARCHIVE="$ARCHIVE" \
 
 if [ -f "$TMP/target/.atlas/manifest.lock.json" ] \
    && [ -f "$TMP/target/.atlas/evals/verify.py" ] \
-   && grep -q '"version": "1.0.0"' "$TMP/target/.atlas/manifest.lock.json"; then
+   && grep -q '"version": "1.1.0"' "$TMP/target/.atlas/manifest.lock.json"; then
   echo "PASS: bootstrap installed the pinned base layer"
 else
   echo "FAIL: bootstrap output is incomplete or has the wrong version" >&2
