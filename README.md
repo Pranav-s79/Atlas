@@ -84,8 +84,24 @@ Headroom, a marketplace, and an `atlas sessions` wrapper.
 
 ## Install into a repo
 
+### Curl bootstrap (no clone)
+
+This downloads the Atlas source archive to a temporary directory, runs the
+same local copy-only installer, and removes the temporary files afterward:
+
 ```sh
-# clone-and-run (recommended — read it first)
+curl -fsSL https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.sh \
+  -o /tmp/atlas-bootstrap.sh \
+  && sh /tmp/atlas-bootstrap.sh --target /path/to/your/repo
+```
+
+For a published release, download `bootstrap.sh` from that tag and pass the
+matching archive ref, for example `--ref refs/tags/v1.0.0`. Review the script
+before running it; Atlas deliberately does not recommend `curl | sh`.
+
+### Clone and run
+
+```sh
 git clone https://github.com/Pranav-s79/Atlas
 Atlas/bin/atlas install --recipe base --target /path/to/your/repo
 ```
