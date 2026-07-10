@@ -13,7 +13,9 @@ mkdir -p "$TMP/bin" "$TMP/target"
 ARCHIVE_DIR=$(mktemp -d)
 trap 'rm -rf "$ARCHIVE_DIR"' EXIT HUP INT TERM
 ARCHIVE="$ARCHIVE_DIR/atlas.tar.gz"
-tar -czf "$ARCHIVE" -C "$ATLAS_ROOT/.." atlas
+SOURCE_PARENT=$(dirname -- "$ATLAS_ROOT")
+SOURCE_NAME=$(basename -- "$ATLAS_ROOT")
+tar -czf "$ARCHIVE" -C "$SOURCE_PARENT" "$SOURCE_NAME"
 
 cat > "$TMP/bin/curl" <<'EOF'
 #!/usr/bin/env sh
