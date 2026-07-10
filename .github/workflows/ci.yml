@@ -24,6 +24,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up native Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install native ATLAS CLI from the checkout
+        run: python -m pip install -e .
+
+      - name: Native cross-platform command and lifecycle validation
+        run: python tools/validate.py
+
+      - name: Deterministic synthetic corpus is regenerated cleanly
+        run: python tools/generate_synthetic_fixtures.py --check
+
+      - name: Non-editable package install and uninstall smoke
+        run: python tools/package_smoke.py
+
+      - name: Python compile check and native CLI smoke
+        shell: bash
+        run: |
+          python -m compileall -q atlas_cli layers/base/.atlas/scripts tools
+          atlas --version
+          atlas --help
+
       - name: Resolve a working Python 3 (defends against Windows Store stub)
         shell: bash
         run: |

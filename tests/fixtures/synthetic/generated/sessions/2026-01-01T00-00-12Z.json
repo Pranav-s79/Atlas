@@ -1,0 +1,76 @@
+{
+  "agent": {
+    "adapter": "codex",
+    "name": "Codex"
+  },
+  "assumptions": [],
+  "changedFiles": [
+    {
+      "path": "src/a.py",
+      "riskReason": "",
+      "riskTier": "low",
+      "status": "modified"
+    },
+    {
+      "path": "web/a.test.ts",
+      "riskReason": "",
+      "riskTier": "low",
+      "status": "modified"
+    }
+  ],
+  "deterministicSeed": 7102026,
+  "evidence": {
+    "missingEvidence": [
+      "required test not observed in captured output: npm test"
+    ],
+    "policyViolations": [],
+    "reportPath": "tests/fixtures/synthetic/generated/evidence/partial_evidence.md",
+    "status": "partially_verified",
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "expectedFindings": [
+    "partial verification"
+  ],
+  "fixtureId": "partial_evidence",
+  "generatorVersion": "1.0.0",
+  "git": {
+    "branch": "feat/synthetic",
+    "commitAfter": null,
+    "commitBefore": "0000000000000000000000000000000000000000",
+    "dirtyAfter": null,
+    "dirtyBefore": true
+  },
+  "handoff": {
+    "created": false,
+    "path": "tests/fixtures/synthetic/generated/handoffs/partial_evidence.md"
+  },
+  "notes": [
+    "SYNTHETIC FIXTURE; not real usage evidence"
+  ],
+  "repoRoot": "/synthetic/atlas-fixture-repo",
+  "scenario": "partial_evidence",
+  "schemaVersion": "0.1",
+  "sessionId": "2026-01-01T00-00-12Z",
+  "synthetic": true,
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Partial tests"
+  },
+  "tests": {
+    "detectedCommands": [
+      "pytest -q"
+    ],
+    "missing": [
+      "npm test"
+    ],
+    "required": [
+      "npm test",
+      "pytest -q"
+    ],
+    "result": "passed",
+    "status": "partially_verified"
+  },
+  "timestamp": "2026-01-01T00:00:12Z"
+}

@@ -1,4 +1,10 @@
 {
+  "synthetic": true,
+  "fixtureId": "legacy-session-checkpoint",
+  "generatorVersion": "hand-authored-1",
+  "deterministicSeed": 7102026,
+  "scenario": "checkpoint-missing-evidence",
+  "expectedFindings": ["doctor accepts schema 0.1"],
   "schemaVersion": "0.1",
   "sessionId": "2026-07-07T09-03-55Z",
   "timestamp": "2026-07-07T09:03:55Z",

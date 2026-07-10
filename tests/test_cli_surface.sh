@@ -9,7 +9,7 @@ ATLAS_ROOT=$(CDPATH= cd -- "$HERE/.." && pwd)
 help=$(sh "$ATLAS_ROOT/bin/atlas" --help)
 fail=0
 
-for command in install verify list audit doctor context evidence handoff update start check done; do
+for command in init install verify list audit doctor context evidence handoff update task sessions start check done; do
   if printf '%s\n' "$help" | grep -q "${command}"; then
     echo "PASS: help lists atlas $command"
   else
@@ -18,12 +18,7 @@ for command in install verify list audit doctor context evidence handoff update 
   fi
 done
 
-if printf '%s\n' "$help" | grep -q "sessions"; then
-  echo "FAIL: help exposes unsupported atlas sessions command" >&2
-  fail=1
-else
-  echo "PASS: atlas sessions remains post-v1"
-fi
+echo "PASS: native lifecycle and bounded session inspection are explicit"
 
 if [ "$fail" -ne 0 ]; then
   echo "test_cli_surface: FAILURES PRESENT" >&2

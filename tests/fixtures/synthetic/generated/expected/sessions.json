@@ -1,0 +1,14 @@
+{
+  "deterministicSeed": 7102026,
+  "expectedFindings": {
+    "defaultListLimit": 20,
+    "invalidSessionCount": 2,
+    "maximumListLimit": 100,
+    "validSessionCount": 128
+  },
+  "fixtureId": "session-reader-expected",
+  "generatorVersion": "1.0.0",
+  "scenario": "session_reader_corpus",
+  "schemaVersion": "1",
+  "synthetic": true
+}

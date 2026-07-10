@@ -1,0 +1,77 @@
+{
+  "agent": {
+    "adapter": "codex",
+    "name": "Codex"
+  },
+  "assumptions": [],
+  "changedFiles": [
+    {
+      "path": "src/app.py",
+      "riskReason": "",
+      "riskTier": "low",
+      "status": "modified"
+    },
+    {
+      "path": "requirements.txt",
+      "riskReason": "",
+      "riskTier": "medium",
+      "status": "modified"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "riskReason": "",
+      "riskTier": "high",
+      "status": "modified"
+    }
+  ],
+  "deterministicSeed": 7102026,
+  "evidence": {
+    "missingEvidence": [],
+    "policyViolations": [],
+    "reportPath": "tests/fixtures/synthetic/generated/evidence/mixed_risk.md",
+    "status": "partially_verified",
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "expectedFindings": [
+    "mixed risk tiers"
+  ],
+  "fixtureId": "mixed_risk",
+  "generatorVersion": "1.0.0",
+  "git": {
+    "branch": "feat/synthetic",
+    "commitAfter": null,
+    "commitBefore": "0000000000000000000000000000000000000000",
+    "dirtyAfter": null,
+    "dirtyBefore": true
+  },
+  "handoff": {
+    "created": false,
+    "path": "tests/fixtures/synthetic/generated/handoffs/mixed_risk.md"
+  },
+  "notes": [
+    "SYNTHETIC FIXTURE; not real usage evidence"
+  ],
+  "repoRoot": "/synthetic/atlas-fixture-repo",
+  "scenario": "mixed_risk",
+  "schemaVersion": "0.1",
+  "sessionId": "2026-01-01T00-00-04Z",
+  "synthetic": true,
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Mixed risk"
+  },
+  "tests": {
+    "detectedCommands": [
+      "pytest -q"
+    ],
+    "missing": [],
+    "required": [
+      "pytest -q"
+    ],
+    "result": "passed",
+    "status": "partially_verified"
+  },
+  "timestamp": "2026-01-01T00:00:04Z"
+}

@@ -1,4 +1,10 @@
 {
+  "synthetic": true,
+  "fixtureId": "legacy-session-future-schema",
+  "generatorVersion": "hand-authored-1",
+  "deterministicSeed": 7102026,
+  "scenario": "unsupported-future-schema",
+  "expectedFindings": ["doctor warns about schema 9.9"],
   "schemaVersion": "9.9",
   "sessionId": "2026-07-08T11-20-40Z",
   "timestamp": "2026-07-08T11:20:40Z",

@@ -1,6 +1,1 @@
-{
-  "schemaVersion": "0.1",
-  "sessionId": "2026-07-08T16-55-02Z",
-  "timestamp": "2026-07-08T16:55:02Z",
-  "repoRoot": "/home/dev/acme-api",
-  "task": {"promptPath": null, "source": "manual", "title": "Interrupted mid-w
+{"synthetic": true, "fixtureId": "legacy-session-corrupt", "generatorVersion": "hand-authored-1", "deterministicSeed": 7102026, "schemaVersion": "0.1", "scenario": "malformed-session", "expectedFindings": ["doctor warns about invalid JSON"], "sessionId":

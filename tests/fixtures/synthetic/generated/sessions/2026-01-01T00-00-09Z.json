@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "adapter": "codex",
+    "name": "Codex"
+  },
+  "assumptions": [],
+  "changedFiles": [
+    {
+      "path": "src/windows/path.py",
+      "riskReason": "",
+      "riskTier": "low",
+      "status": "modified"
+    }
+  ],
+  "deterministicSeed": 7102026,
+  "evidence": {
+    "missingEvidence": [],
+    "policyViolations": [],
+    "reportPath": "tests/fixtures/synthetic/generated/evidence/windows_path_normalized.md",
+    "status": "verified",
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "expectedFindings": [
+    "forward slash normalization"
+  ],
+  "fixtureId": "windows_path_normalized",
+  "generatorVersion": "1.0.0",
+  "git": {
+    "branch": "feat/synthetic",
+    "commitAfter": null,
+    "commitBefore": "0000000000000000000000000000000000000000",
+    "dirtyAfter": null,
+    "dirtyBefore": true
+  },
+  "handoff": {
+    "created": false,
+    "path": "tests/fixtures/synthetic/generated/handoffs/windows_path_normalized.md"
+  },
+  "notes": [
+    "SYNTHETIC FIXTURE; not real usage evidence"
+  ],
+  "repoRoot": "/synthetic/atlas-fixture-repo",
+  "scenario": "windows_path_normalized",
+  "schemaVersion": "0.1",
+  "sessionId": "2026-01-01T00-00-09Z",
+  "synthetic": true,
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Normalize Windows path"
+  },
+  "tests": {
+    "detectedCommands": [],
+    "missing": [],
+    "required": [],
+    "result": "passed",
+    "status": "verified"
+  },
+  "timestamp": "2026-01-01T00:00:09Z"
+}
