@@ -12,6 +12,8 @@ All notable changes to Atlas are recorded here. Format loosely follows
 - `tests/test_curl_bootstrap.sh`, wired into CI with a local curl stub.
 
 ### Changed
+- Reorganize the README around installation, real workflow commands,
+  verification states, safety limits, and the documentation map.
 - Freeze the base-layer CLI at install, verify, list, audit, doctor, context,
   evidence, handoff, and read-only update. `atlas sessions` remains post-v1.
 - Bump the manifest to `1.0.0` and document release checks, limitations, and
