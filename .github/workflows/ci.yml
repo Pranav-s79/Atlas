@@ -174,3 +174,28 @@ jobs:
             exit 1
           fi
           echo "guard correctly blocked both fixtures"
+
+      # ---- Windows PowerShell entry point (bin\atlas.ps1 + bootstrap.ps1) ----
+      # These prove the native-PowerShell path works the same as the POSIX CLI,
+      # under Windows PowerShell 5.1 (the stock shell users actually have) and,
+      # separately, PowerShell 7. Windows-only; skipped on Ubuntu.
+
+      - name: PowerShell launcher end-to-end (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tests\test_atlas_ps1.ps1
+
+      - name: PowerShell launcher end-to-end (PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\tests\test_atlas_ps1.ps1
+
+      - name: PowerShell bootstrap extract-and-install (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tests\test_bootstrap_ps1.ps1
+
+      - name: PowerShell bootstrap extract-and-install (PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\tests\test_bootstrap_ps1.ps1

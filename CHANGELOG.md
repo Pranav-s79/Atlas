@@ -6,6 +6,21 @@ All notable changes to Atlas are recorded here. Format loosely follows
 ## [Unreleased] — v1.1.0
 
 ### Added
+- **Native Windows PowerShell support.** `bin\atlas.ps1` is a faithful port of
+  the POSIX `bin/atlas` dispatcher (install / verify / list / audit / doctor /
+  context / evidence / handoff / update) that runs under Windows PowerShell 5.1
+  and PowerShell 7 with no Git Bash required — only Python 3. `bootstrap.ps1`
+  is the PowerShell no-clone installer; it downloads and unzips the source
+  archive with built-in cmdlets (no curl or tar). The launcher produces a
+  byte-identical `.atlas/manifest.lock.json`, matches `atlas audit`
+  skill/agent/script detection, feeds Python an empty stdin so `atlas evidence`
+  records `missing_evidence` instead of blocking when run non-interactively,
+  and forwards piped test output (`pytest | .\bin\atlas.ps1 evidence …`) intact.
+- `docs/atlas/windows-quickstart.md`: PowerShell quick start that maps the
+  testing-data workflow to the real commands and explains why a POSIX
+  `curl … && sh …` one-liner fails in PowerShell.
+- `tests/test_atlas_ps1.ps1` and `tests/test_bootstrap_ps1.ps1`, wired into CI
+  on `windows-latest` under both Windows PowerShell 5.1 and PowerShell 7.
 - `atlas handoff --checkpoint --task --agent --note`: a manual, append-only
   progress snapshot for planned pauses or approaching session limits. It is
   explicitly `missing_evidence` and never refreshes the evidence artifact.
@@ -14,6 +29,9 @@ All notable changes to Atlas are recorded here. Format loosely follows
   checkpoint-only argument validation.
 
 ### Changed
+- README installation and workflow sections show PowerShell commands alongside
+  the POSIX ones, and the POSIX bootstrap one-liner now chains with `;` instead
+  of `&&` so the same line also works when pasted into PowerShell.
 - Handoff replacement is atomic, so interruption cannot leave a truncated
   `latest.md` pointer. Same-second checkpoint/evidence record suffixes retain
   correct newest-record ordering.
