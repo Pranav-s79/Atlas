@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "adapter": "claude",
+    "name": "Claude Code"
+  },
+  "assumptions": [],
+  "changedFiles": [
+    {
+      "path": "src/archive_088.py",
+      "riskReason": "",
+      "riskTier": "low",
+      "status": "modified"
+    }
+  ],
+  "deterministicSeed": 7102026,
+  "evidence": {
+    "missingEvidence": [],
+    "policyViolations": [],
+    "reportPath": "tests/fixtures/synthetic/generated/evidence/large_archive_088.md",
+    "status": "verified",
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "expectedFindings": [
+    "bounded output"
+  ],
+  "fixtureId": "large_archive_088",
+  "generatorVersion": "1.0.0",
+  "git": {
+    "branch": "feat/synthetic",
+    "commitAfter": null,
+    "commitBefore": "0000000000000000000000000000000000000000",
+    "dirtyAfter": null,
+    "dirtyBefore": true
+  },
+  "handoff": {
+    "created": false,
+    "path": "tests/fixtures/synthetic/generated/handoffs/large_archive_088.md"
+  },
+  "notes": [
+    "SYNTHETIC FIXTURE; not real usage evidence"
+  ],
+  "repoRoot": "/synthetic/atlas-fixture-repo",
+  "scenario": "large_archive_088",
+  "schemaVersion": "0.1",
+  "sessionId": "2026-02-01T00-01-28Z",
+  "synthetic": true,
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Bounded archive task 088"
+  },
+  "tests": {
+    "detectedCommands": [],
+    "missing": [],
+    "required": [],
+    "result": "passed",
+    "status": "verified"
+  },
+  "timestamp": "2026-02-01T00:01:28Z"
+}

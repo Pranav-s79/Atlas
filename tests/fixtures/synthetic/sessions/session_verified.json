@@ -1,4 +1,10 @@
 {
+  "synthetic": true,
+  "fixtureId": "legacy-session-verified",
+  "generatorVersion": "hand-authored-1",
+  "deterministicSeed": 7102026,
+  "scenario": "verified-session",
+  "expectedFindings": ["doctor accepts schema 0.1"],
   "schemaVersion": "0.1",
   "sessionId": "2026-07-06T15-42-11Z",
   "timestamp": "2026-07-06T15:42:11Z",

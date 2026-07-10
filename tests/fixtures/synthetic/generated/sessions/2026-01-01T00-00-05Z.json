@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "adapter": "claude",
+    "name": "Claude Code"
+  },
+  "assumptions": [],
+  "changedFiles": [
+    {
+      "path": ".github/workflows/release.yml",
+      "riskReason": "",
+      "riskTier": "high",
+      "status": "modified"
+    }
+  ],
+  "deterministicSeed": 7102026,
+  "evidence": {
+    "missingEvidence": [],
+    "policyViolations": [],
+    "reportPath": "tests/fixtures/synthetic/generated/evidence/high_risk_config.md",
+    "status": "missing_evidence",
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "expectedFindings": [
+    "high risk propagated"
+  ],
+  "fixtureId": "high_risk_config",
+  "generatorVersion": "1.0.0",
+  "git": {
+    "branch": "feat/synthetic",
+    "commitAfter": null,
+    "commitBefore": "0000000000000000000000000000000000000000",
+    "dirtyAfter": null,
+    "dirtyBefore": true
+  },
+  "handoff": {
+    "created": false,
+    "path": "tests/fixtures/synthetic/generated/handoffs/high_risk_config.md"
+  },
+  "notes": [
+    "SYNTHETIC FIXTURE; not real usage evidence"
+  ],
+  "repoRoot": "/synthetic/atlas-fixture-repo",
+  "scenario": "high_risk_config",
+  "schemaVersion": "0.1",
+  "sessionId": "2026-01-01T00-00-05Z",
+  "synthetic": true,
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "CI config"
+  },
+  "tests": {
+    "detectedCommands": [],
+    "missing": [],
+    "required": [],
+    "result": "unknown",
+    "status": "missing_evidence"
+  },
+  "timestamp": "2026-01-01T00:00:05Z"
+}

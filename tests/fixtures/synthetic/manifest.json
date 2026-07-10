@@ -1,4 +1,11 @@
 {
+  "synthetic": true,
+  "fixtureId": "legacy-synthetic-corpus",
+  "generatorVersion": "hand-authored-1",
+  "deterministicSeed": 7102026,
+  "schemaVersion": "1",
+  "scenario": "legacy-auditor-regressions",
+  "expectedFindings": ["mechanical regression behavior only"],
   "provenance": "SYNTHETIC. Every file in this corpus was authored by hand to exercise the Atlas pipeline deterministically. Nothing here came from a real user, repo, or agent session; secrets are fake placeholders. Never present this corpus as dogfood or field data.",
   "schema": "Each case: id, file (relative to this dir), kind, expect (per-kind assertions checked by tests/test_synthetic_fixtures.py). known_gap=true marks cases that document current auditor blind spots on purpose; their expectations encode today's actual behavior so a future fix will fail loudly here and force a deliberate update.",
   "cases": [

@@ -32,10 +32,23 @@ summarized first with the `.atlas/scripts/summarize_*` scripts before it is
 read into context.
 
 ## Continuity
-Do not rely on chat memory; repo artifacts are the handoff. Starting: run
-`atlas context` — it embeds the latest handoff and the definition of done.
-Ending: `atlas evidence . --task "<task>" --agent "Claude Code"` (writes a
-session record), then `atlas handoff . --note "<what you did>"`.
+Do not rely on chat memory; repo artifacts are the handoff. At the start of
+every task, detect the `atlas` command and automatically run `atlas task start
+"<concise task>" --agent "Claude Code"`, then read
+`.atlas/context/atlas-context.md` before editing. Respect its rules, risk map,
+test map, and definition of done.
+
+Before declaring completion, run the relevant project tests, save their output
+to a bounded text file, and automatically run `atlas task finish --agent
+"Claude Code" --test-results <path> --note "<factual summary>"`. Read the
+reported evidence. Never claim verification when evidence is missing, and
+surface the handoff path and remaining work. When continuing prior work, run
+`atlas task resume` and read the refreshed Dossier and latest handoff instead
+of asking the user to reconstruct chat history.
+
+ATLAS lifecycle commands never commit, push, approve a gate, suppress missing
+evidence, or start a background process. Commit and push remain separate human
+decisions.
 If a context/session limit is near before evidence is ready, write an explicit
 non-verifying checkpoint instead: `atlas handoff . --checkpoint --task
 "<task>" --agent "Claude Code" --note "<safe resume point>"`.

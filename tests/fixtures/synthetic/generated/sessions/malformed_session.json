@@ -1,0 +1,1 @@
+{"synthetic": true, "fixtureId": "malformed_session", "generatorVersion": "1.0.0", "deterministicSeed": 7102026, "schemaVersion": "0.1", "scenario": "malformed_session", "expectedFindings": ["invalid JSON is reported"],

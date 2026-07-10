@@ -1,42 +1,11 @@
 #!/usr/bin/env sh
-# Atlas -- in-repo launcher (installed copy). Run it from your repo root:
-#   sh .atlas/atlas start "Describe the task"   doctor + Dossier; saves the task
-#   sh .atlas/atlas check                        auto-runs your tests -> evidence
-#   sh .atlas/atlas done                         writes the handoff
-# Full commands (unchanged): doctor, context, evidence, handoff, verify, update.
-# Dispatches to the Python scripts next to it in .atlas/scripts/.
+# Installed compatibility shim. The packaged Python CLI owns dispatch.
 set -eu
 
 ATLAS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-SCRIPT_DIR="$ATLAS_DIR/scripts"
 REPO=$(CDPATH= cd -- "$ATLAS_DIR/.." && pwd)
-
-find_python() {
-  for c in python3 python py; do
-    if command -v "$c" >/dev/null 2>&1 && "$c" --version >/dev/null 2>&1; then
-      printf '%s\n' "$c"; return 0
-    fi
-  done
-  echo "atlas: no working Python 3 found (need python3/python/py on PATH)" >&2
-  return 1
-}
-PY=$(find_python) || exit 1
-die() { echo "atlas: $*" >&2; exit 1; }
-
-[ $# -ge 1 ] || { echo 'usage: atlas {start "task"|check|done|doctor|context|evidence|handoff|verify|update}'; exit 0; }
-sub="$1"; shift
-
-case "$sub" in
-  start)    exec "$PY" "$SCRIPT_DIR/atlas_flow.py" start "$REPO" "$@" ;;
-  check)    exec "$PY" "$SCRIPT_DIR/atlas_flow.py" check "$REPO" "$@" ;;
-  done)     exec "$PY" "$SCRIPT_DIR/atlas_flow.py" done  "$REPO" "$@" ;;
-  doctor)   exec "$PY" "$SCRIPT_DIR/atlas_doctor.py"   "$REPO" "$@" ;;
-  context)  exec "$PY" "$SCRIPT_DIR/atlas_context.py"  "$REPO" "$@" ;;
-  evidence) exec "$PY" "$SCRIPT_DIR/atlas_evidence.py" "$REPO" "$@" ;;
-  handoff)  exec "$PY" "$SCRIPT_DIR/atlas_handoff.py"  "$REPO" "$@" ;;
-  update)   exec "$PY" "$SCRIPT_DIR/atlas_update.py" --source "$SCRIPT_DIR" "$REPO" "$@" ;;
-  verify)   exec "$PY" "$ATLAS_DIR/evals/verify.py" "$REPO" ;;
-  -h|--help|help)
-    echo 'usage: atlas {start "task"|check|done|doctor|context|evidence|handoff|verify|update}' ;;
-  *) die "unknown command: $sub (try: atlas --help)" ;;
-esac
+if ! command -v atlas >/dev/null 2>&1; then
+  echo "atlas: native CLI not found; install the reviewed atlas-local package" >&2
+  exit 1
+fi
+exec atlas --repo "$REPO" "$@"

@@ -2,7 +2,7 @@
   "atlasManifestVersion": "1",
   "name": "base",
   "kind": "extension",
-  "version": "1.2.0",
+  "version": "1.0.0-rc.2",
   "extends": [],
   "provides": {
     "skills": [

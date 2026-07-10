@@ -66,7 +66,9 @@ def changed_files_with_status(root):
     For rename/copy entries porcelain v1 emits a second NUL-delimited source
     path; the destination is the changed path downstream classification uses.
     """
-    p = run(["git", "status", "--porcelain=v1", "-z"], cwd=root)
+    p = run([
+        "git", "status", "--porcelain=v1", "-z", "--untracked-files=all"
+    ], cwd=root)
     if p.returncode != 0 or not p.stdout:
         return []
 

@@ -20,6 +20,8 @@ Usage:
   python atlas_flow.py done  [ROOT] [note...]
 """
 import os
+import shlex
+import shutil
 import subprocess
 import sys
 
@@ -71,9 +73,7 @@ def detect_test_command(root):
 
     Kept deliberately small and boring: Node first (package.json with a test
     script), then pytest if there is any sign of Python tests. No dependency
-    installs, no network, no guessing beyond these. A string (not a list) is
-    returned so it can be run via the shell -- required on Windows where npm /
-    yarn / pnpm are .cmd shims that subprocess cannot launch as a bare list.
+    installs, no network, no guessing beyond these.
     """
     pkg = os.path.join(root, "package.json")
     if os.path.exists(pkg):
@@ -154,9 +154,22 @@ def cmd_check(root, cmd_override):
     print(f'atlas check: task "{task}"')
     print(f"atlas check: running tests -> {test_cmd}")
     try:
-        # shell=True so Windows .cmd shims (npm/yarn/pnpm) and simple commands
-        # like "pytest -q" both run without hand-resolving executable paths.
-        proc = subprocess.run(test_cmd, cwd=root, shell=True,
+        parts = shlex.split(test_cmd, posix=os.name != "nt")
+        if not parts:
+            raise OSError("empty command")
+        executable = shutil.which(parts[0])
+        if not executable:
+            raise OSError(f"executable not found: {parts[0]}")
+        command = [executable, *parts[1:]]
+        if os.name == "nt" and executable.lower().endswith((".cmd", ".bat")):
+            command = [
+                os.environ.get("COMSPEC", "cmd.exe"),
+                "/d",
+                "/s",
+                "/c",
+                subprocess.list2cmdline(command),
+            ]
+        proc = subprocess.run(command, cwd=root, shell=False,
                               capture_output=True, text=True, check=False)
     except OSError as e:
         print(f"atlas check: could not run test command: {test_cmd} ({e})",

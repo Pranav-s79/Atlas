@@ -1,0 +1,924 @@
+{
+  "cases": [
+    {
+      "expectedFindings": [
+        "no required tests"
+      ],
+      "fixtureId": "docs_only",
+      "session": "sessions/2026-01-01T00-00-01Z.json"
+    },
+    {
+      "expectedFindings": [
+        "required test passed"
+      ],
+      "fixtureId": "source_test_passed",
+      "session": "sessions/2026-01-01T00-00-02Z.json"
+    },
+    {
+      "expectedFindings": [
+        "missing test reported"
+      ],
+      "fixtureId": "source_test_missing",
+      "session": "sessions/2026-01-01T00-00-03Z.json"
+    },
+    {
+      "expectedFindings": [
+        "mixed risk tiers"
+      ],
+      "fixtureId": "mixed_risk",
+      "session": "sessions/2026-01-01T00-00-04Z.json"
+    },
+    {
+      "expectedFindings": [
+        "high risk propagated"
+      ],
+      "fixtureId": "high_risk_config",
+      "session": "sessions/2026-01-01T00-00-05Z.json"
+    },
+    {
+      "expectedFindings": [
+        "deleted status"
+      ],
+      "fixtureId": "deleted_file",
+      "session": "sessions/2026-01-01T00-00-06Z.json"
+    },
+    {
+      "expectedFindings": [
+        "renamed destination"
+      ],
+      "fixtureId": "renamed_file",
+      "session": "sessions/2026-01-01T00-00-07Z.json"
+    },
+    {
+      "expectedFindings": [
+        "spaces preserved"
+      ],
+      "fixtureId": "path_with_spaces",
+      "session": "sessions/2026-01-01T00-00-08Z.json"
+    },
+    {
+      "expectedFindings": [
+        "forward slash normalization"
+      ],
+      "fixtureId": "windows_path_normalized",
+      "session": "sessions/2026-01-01T00-00-09Z.json"
+    },
+    {
+      "expectedFindings": [
+        "partial verification"
+      ],
+      "fixtureId": "partial_evidence",
+      "session": "sessions/2026-01-01T00-00-12Z.json"
+    },
+    {
+      "expectedFindings": [
+        "unsupported claim retained"
+      ],
+      "fixtureId": "unsupported_claim",
+      "session": "sessions/2026-01-01T00-00-13Z.json"
+    },
+    {
+      "expectedFindings": [
+        "repeated missing test"
+      ],
+      "fixtureId": "missing_pattern_1",
+      "session": "sessions/2026-01-01T00-00-14Z.json"
+    },
+    {
+      "expectedFindings": [
+        "repeated missing test"
+      ],
+      "fixtureId": "missing_pattern_2",
+      "session": "sessions/2026-01-01T00-00-15Z.json"
+    },
+    {
+      "expectedFindings": [
+        "repeated high risk without evidence"
+      ],
+      "fixtureId": "high_risk_pattern_1",
+      "session": "sessions/2026-01-01T00-00-16Z.json"
+    },
+    {
+      "expectedFindings": [
+        "repeated high risk without evidence"
+      ],
+      "fixtureId": "high_risk_pattern_2",
+      "session": "sessions/2026-01-01T00-00-17Z.json"
+    },
+    {
+      "expectedFindings": [
+        "Claude adapter"
+      ],
+      "fixtureId": "agent_claude",
+      "session": "sessions/2026-01-01T00-00-18Z.json"
+    },
+    {
+      "expectedFindings": [
+        "Codex adapter"
+      ],
+      "fixtureId": "agent_codex",
+      "session": "sessions/2026-01-01T00-00-19Z.json"
+    },
+    {
+      "expectedFindings": [
+        "manual adapter"
+      ],
+      "fixtureId": "agent_manual",
+      "session": "sessions/2026-01-01T00-00-20Z.json"
+    },
+    {
+      "expectedFindings": [
+        "unknown adapter"
+      ],
+      "fixtureId": "agent_unknown",
+      "session": "sessions/2026-01-01T00-00-21Z.json"
+    },
+    {
+      "expectedFindings": [
+        "handoff absent"
+      ],
+      "fixtureId": "no_handoff",
+      "session": "sessions/2026-01-01T00-00-22Z.json"
+    },
+    {
+      "expectedFindings": [
+        "prior handoff present"
+      ],
+      "fixtureId": "prior_handoff",
+      "session": "sessions/2026-01-01T00-00-23Z.json"
+    },
+    {
+      "expectedFindings": [
+        "collision base"
+      ],
+      "fixtureId": "timestamp_collision",
+      "session": "sessions/2026-01-01T00-00-24Z.json"
+    },
+    {
+      "expectedFindings": [
+        "collision suffix ordering"
+      ],
+      "fixtureId": "timestamp_collision_2",
+      "session": "sessions/2026-01-01T00-00-24Z-2.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_000",
+      "session": "sessions/2026-02-01T00-00-00Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_001",
+      "session": "sessions/2026-02-01T00-00-01Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_002",
+      "session": "sessions/2026-02-01T00-00-02Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_003",
+      "session": "sessions/2026-02-01T00-00-03Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_004",
+      "session": "sessions/2026-02-01T00-00-04Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_005",
+      "session": "sessions/2026-02-01T00-00-05Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_006",
+      "session": "sessions/2026-02-01T00-00-06Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_007",
+      "session": "sessions/2026-02-01T00-00-07Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_008",
+      "session": "sessions/2026-02-01T00-00-08Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_009",
+      "session": "sessions/2026-02-01T00-00-09Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_010",
+      "session": "sessions/2026-02-01T00-00-10Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_011",
+      "session": "sessions/2026-02-01T00-00-11Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_012",
+      "session": "sessions/2026-02-01T00-00-12Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_013",
+      "session": "sessions/2026-02-01T00-00-13Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_014",
+      "session": "sessions/2026-02-01T00-00-14Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_015",
+      "session": "sessions/2026-02-01T00-00-15Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_016",
+      "session": "sessions/2026-02-01T00-00-16Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_017",
+      "session": "sessions/2026-02-01T00-00-17Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_018",
+      "session": "sessions/2026-02-01T00-00-18Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_019",
+      "session": "sessions/2026-02-01T00-00-19Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_020",
+      "session": "sessions/2026-02-01T00-00-20Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_021",
+      "session": "sessions/2026-02-01T00-00-21Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_022",
+      "session": "sessions/2026-02-01T00-00-22Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_023",
+      "session": "sessions/2026-02-01T00-00-23Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_024",
+      "session": "sessions/2026-02-01T00-00-24Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_025",
+      "session": "sessions/2026-02-01T00-00-25Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_026",
+      "session": "sessions/2026-02-01T00-00-26Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_027",
+      "session": "sessions/2026-02-01T00-00-27Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_028",
+      "session": "sessions/2026-02-01T00-00-28Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_029",
+      "session": "sessions/2026-02-01T00-00-29Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_030",
+      "session": "sessions/2026-02-01T00-00-30Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_031",
+      "session": "sessions/2026-02-01T00-00-31Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_032",
+      "session": "sessions/2026-02-01T00-00-32Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_033",
+      "session": "sessions/2026-02-01T00-00-33Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_034",
+      "session": "sessions/2026-02-01T00-00-34Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_035",
+      "session": "sessions/2026-02-01T00-00-35Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_036",
+      "session": "sessions/2026-02-01T00-00-36Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_037",
+      "session": "sessions/2026-02-01T00-00-37Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_038",
+      "session": "sessions/2026-02-01T00-00-38Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_039",
+      "session": "sessions/2026-02-01T00-00-39Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_040",
+      "session": "sessions/2026-02-01T00-00-40Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_041",
+      "session": "sessions/2026-02-01T00-00-41Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_042",
+      "session": "sessions/2026-02-01T00-00-42Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_043",
+      "session": "sessions/2026-02-01T00-00-43Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_044",
+      "session": "sessions/2026-02-01T00-00-44Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_045",
+      "session": "sessions/2026-02-01T00-00-45Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_046",
+      "session": "sessions/2026-02-01T00-00-46Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_047",
+      "session": "sessions/2026-02-01T00-00-47Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_048",
+      "session": "sessions/2026-02-01T00-00-48Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_049",
+      "session": "sessions/2026-02-01T00-00-49Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_050",
+      "session": "sessions/2026-02-01T00-00-50Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_051",
+      "session": "sessions/2026-02-01T00-00-51Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_052",
+      "session": "sessions/2026-02-01T00-00-52Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_053",
+      "session": "sessions/2026-02-01T00-00-53Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_054",
+      "session": "sessions/2026-02-01T00-00-54Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_055",
+      "session": "sessions/2026-02-01T00-00-55Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_056",
+      "session": "sessions/2026-02-01T00-00-56Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_057",
+      "session": "sessions/2026-02-01T00-00-57Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_058",
+      "session": "sessions/2026-02-01T00-00-58Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_059",
+      "session": "sessions/2026-02-01T00-00-59Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_060",
+      "session": "sessions/2026-02-01T00-01-00Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_061",
+      "session": "sessions/2026-02-01T00-01-01Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_062",
+      "session": "sessions/2026-02-01T00-01-02Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_063",
+      "session": "sessions/2026-02-01T00-01-03Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_064",
+      "session": "sessions/2026-02-01T00-01-04Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_065",
+      "session": "sessions/2026-02-01T00-01-05Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_066",
+      "session": "sessions/2026-02-01T00-01-06Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_067",
+      "session": "sessions/2026-02-01T00-01-07Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_068",
+      "session": "sessions/2026-02-01T00-01-08Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_069",
+      "session": "sessions/2026-02-01T00-01-09Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_070",
+      "session": "sessions/2026-02-01T00-01-10Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_071",
+      "session": "sessions/2026-02-01T00-01-11Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_072",
+      "session": "sessions/2026-02-01T00-01-12Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_073",
+      "session": "sessions/2026-02-01T00-01-13Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_074",
+      "session": "sessions/2026-02-01T00-01-14Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_075",
+      "session": "sessions/2026-02-01T00-01-15Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_076",
+      "session": "sessions/2026-02-01T00-01-16Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_077",
+      "session": "sessions/2026-02-01T00-01-17Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_078",
+      "session": "sessions/2026-02-01T00-01-18Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_079",
+      "session": "sessions/2026-02-01T00-01-19Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_080",
+      "session": "sessions/2026-02-01T00-01-20Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_081",
+      "session": "sessions/2026-02-01T00-01-21Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_082",
+      "session": "sessions/2026-02-01T00-01-22Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_083",
+      "session": "sessions/2026-02-01T00-01-23Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_084",
+      "session": "sessions/2026-02-01T00-01-24Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_085",
+      "session": "sessions/2026-02-01T00-01-25Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_086",
+      "session": "sessions/2026-02-01T00-01-26Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_087",
+      "session": "sessions/2026-02-01T00-01-27Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_088",
+      "session": "sessions/2026-02-01T00-01-28Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_089",
+      "session": "sessions/2026-02-01T00-01-29Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_090",
+      "session": "sessions/2026-02-01T00-01-30Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_091",
+      "session": "sessions/2026-02-01T00-01-31Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_092",
+      "session": "sessions/2026-02-01T00-01-32Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_093",
+      "session": "sessions/2026-02-01T00-01-33Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_094",
+      "session": "sessions/2026-02-01T00-01-34Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_095",
+      "session": "sessions/2026-02-01T00-01-35Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_096",
+      "session": "sessions/2026-02-01T00-01-36Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_097",
+      "session": "sessions/2026-02-01T00-01-37Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_098",
+      "session": "sessions/2026-02-01T00-01-38Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_099",
+      "session": "sessions/2026-02-01T00-01-39Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_100",
+      "session": "sessions/2026-02-01T00-01-40Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_101",
+      "session": "sessions/2026-02-01T00-01-41Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_102",
+      "session": "sessions/2026-02-01T00-01-42Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_103",
+      "session": "sessions/2026-02-01T00-01-43Z.json"
+    },
+    {
+      "expectedFindings": [
+        "bounded output"
+      ],
+      "fixtureId": "large_archive_104",
+      "session": "sessions/2026-02-01T00-01-44Z.json"
+    },
+    {
+      "expectedFindings": [
+        "invalid JSON is reported"
+      ],
+      "fixtureId": "malformed_session",
+      "session": "sessions/malformed_session.json"
+    },
+    {
+      "expectedFindings": [
+        "future schema rejected"
+      ],
+      "fixtureId": "unsupported_future_schema",
+      "session": "sessions/2026-01-01T00-00-11Z.json"
+    }
+  ],
+  "deterministicSeed": 7102026,
+  "expectedFindings": [
+    "mechanical behavior and edge-case handling only",
+    "not production history or adoption evidence"
+  ],
+  "fixtureId": "deterministic-session-corpus",
+  "generatorVersion": "1.0.0",
+  "scenario": "all_requested_session_scenarios",
+  "schemaVersion": "1",
+  "synthetic": true
+}

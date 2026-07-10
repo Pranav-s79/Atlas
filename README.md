@@ -5,262 +5,181 @@
 
 **A local-first evidence and continuity layer for Claude Code and Codex.**
 
-Atlas installs a small, auditable set of project-local files that help an agent
-plan work, stay within safety boundaries, produce factual evidence, and hand a
-task to the next session without relying on chat memory.
+ATLAS installs a small, auditable set of repository-local files that helps an
+agent plan work, respect explicit safety boundaries, produce factual evidence,
+and continue from a handoff without relying on chat memory.
 
-> Atlas hardens common agent failure modes. It is **not** a security sandbox
-> and does not guarantee that a repository is secure.
+> ATLAS hardens common agent failure modes. It is not a security sandbox and
+> does not guarantee that a repository is secure.
 
-## Why Atlas
+## Quick start
 
-- **Local and copy-only.** The target repo receives ordinary files, not
-  symlinks, background services, cloud dependencies, or global installs.
-- **One authored layer for two agents.** Claude Code and Codex configuration,
-  rules, and skills are shipped from the same base layer.
-- **Factual evidence.** Evidence reports the current diff, mapped risk, test
-  requirements, test output, and the exact missing evidence—without scoring
-  or claiming verification it cannot support.
-- **Cold-start continuity.** Dossier, session records, and handoffs keep the
-  next agent grounded in repository artifacts rather than hidden chat state.
-
-## What it does not do
-
-Atlas is intentionally not an agent runner, sandbox, dashboard, daemon,
-marketplace, MCP client, vector database, cloud service, or multi-agent
-orchestrator. It does not run your tests, push code, or deploy anything.
-
-## Quick start (3 commands)
-
-Install once, then drive a task with three short commands — no clone, no long
-paths, no repeated flags. Run these **from inside the repo you want Atlas in**;
-`--target` defaults to the current directory.
-
-**Windows (PowerShell):**
+Install the native Python CLI once. Python 3.10 or newer is required; Bash,
+curl, a daemon, and a cloud account are not.
 
 ```powershell
+# Windows PowerShell or Command Prompt
+python -m pip install .
 cd C:\path\to\your\repo
-iwr https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.ps1 -OutFile "$env:TEMP\atlas-bootstrap.ps1"; & "$env:TEMP\atlas-bootstrap.ps1"
-
-.\atlas.ps1 start "Add rate limiting to the API"   # doctor + Dossier; saves the task
-.\atlas.ps1 check                                   # auto-runs your tests -> evidence
-.\atlas.ps1 done                                    # writes the handoff
+atlas init
 ```
 
-**macOS / Linux / Git Bash:**
-
 ```sh
+# Linux or macOS
+python3 -m pip install .
 cd /path/to/your/repo
-curl -fsSL https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.sh -o /tmp/atlas-bootstrap.sh; sh /tmp/atlas-bootstrap.sh
-
-sh .atlas/atlas start "Add rate limiting to the API"
-sh .atlas/atlas check
-sh .atlas/atlas done
+atlas init
 ```
 
-`start` saves the task in `.atlas/.current-task`, so `check` and `done` never
-need it repeated. `check` auto-detects `npm test` / `pytest` (override with
-`--cmd "…"`); `done` auto-writes a note from the evidence result (override by
-passing your own note). The full commands (`context`, `evidence`, `handoff`,
-`doctor`, `audit`, …) still work unchanged — see [A typical workflow](#a-typical-workflow).
+`pipx install .` is also supported. Install from a reviewed checkout or fixed
+release source. ATLAS is not published to PyPI by this repository change.
 
-## Install
-
-### No-clone bootstrap
-
-Download the reviewed bootstrap script and run it against an existing target
-directory. It downloads an Atlas source archive to a temporary directory and
-delegates to the standard copy-only installer.
-
-**Windows (PowerShell 5.1 or 7+)** — one line, no Git Bash, no curl, no tar:
-
-```powershell
-iwr https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.ps1 -OutFile "$env:TEMP\atlas-bootstrap.ps1"; & "$env:TEMP\atlas-bootstrap.ps1" -Target C:\path\to\your\repo
-```
-
-**macOS / Linux / Git Bash** — one line (`;` chains the download and run so it
-works in every shell, including PowerShell where `&&` is a syntax error):
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.sh -o /tmp/atlas-bootstrap.sh; sh /tmp/atlas-bootstrap.sh --target /path/to/your/repo
-```
-
-For a reproducible release install, pass the matching archive ref:
-
-```powershell
-# PowerShell
-& "$env:TEMP\atlas-bootstrap.ps1" -Target C:\path\to\your\repo -Ref refs/tags/v1.0.0
-```
-
-```sh
-# POSIX shell
-sh /tmp/atlas-bootstrap.sh --target /path/to/your/repo --ref refs/tags/v1.0.0
-```
-
-Atlas does not recommend piping a download straight into a shell. Review the
-downloaded script, and prefer a fixed tag or commit when repeatability matters.
-
-### Clone and run
-
-**Windows (PowerShell):**
-
-```powershell
-git clone https://github.com/Pranav-s79/Atlas
-cd Atlas
-.\bin\atlas.ps1 install --recipe base --target C:\path\to\your\repo
-```
-
-**macOS / Linux / Git Bash:**
-
-```sh
-git clone https://github.com/Pranav-s79/Atlas
-cd Atlas
-sh bin/atlas install --recipe base --target /path/to/your/repo
-```
-
-Atlas requires Python 3. The PowerShell entry point (`bin\atlas.ps1`,
-`bootstrap.ps1`) needs nothing else — it uses built-in cmdlets to download and
-unzip. The POSIX bootstrap additionally requires `curl` and `tar`.
-
-The installer backs up files it would overwrite under `.atlas/backups/`, writes
-`.atlas/manifest.lock.json`, and runs setup verification before it succeeds.
-It never uses sudo, installs dependencies, configures API keys, or enables MCP.
-
-## A typical workflow
-
-The `atlas` launcher lives in the Atlas source checkout: `bin\atlas.ps1` on
-Windows, `bin/atlas` on POSIX. Installed repos always retain the underlying
-Python scripts in `.atlas/scripts/` and the evaluator in `.atlas/evals/`, so
-you can also call those directly. The context pack these commands produce is
-the **Dossier**: the smallest sufficient, read-once context for a session.
-
-**Windows (PowerShell):**
-
-```powershell
-$Atlas = "C:\path\to\Atlas\bin\atlas.ps1"
-
-# Start with focused repository context (the Dossier).
-& $Atlas context C:\path\to\your\repo --task "Add rate limiting"
-
-# Make the change and run the real project tests yourself, then capture them.
-pytest -q > tests.log
-Get-Content tests.log | & $Atlas evidence C:\path\to\your\repo --task "Add rate limiting" --agent "Codex"
-
-# Read evidence and create a compact continuation summary.
-& $Atlas handoff C:\path\to\your\repo --note "Added and tested rate limiting"
-```
-
-**macOS / Linux / Git Bash:**
-
-```sh
-ATLAS=/path/to/Atlas/bin/atlas
-
-# Start with focused repository context (the Dossier).
-sh "$ATLAS" context /path/to/your/repo --task "Add rate limiting"
-
-# Make the change and run the real project tests yourself.
-pytest -q | sh "$ATLAS" evidence /path/to/your/repo \
-  --task "Add rate limiting" --agent "Codex"
-
-# Read evidence and create a compact continuation summary.
-sh "$ATLAS" handoff /path/to/your/repo --note "Added and tested rate limiting"
-```
-
-If the session is nearing its limit before tests/evidence are ready, write a
-non-verifying progress checkpoint instead:
-
-```sh
-sh "$ATLAS" handoff /path/to/your/repo --checkpoint \
-  --task "Add rate limiting" --agent "Codex" \
-  --note "Middleware is wired; tests and error paths remain"
-```
-
-The next Claude/Codex session runs `atlas context`, reads the checkpoint
-handoff, inspects Git diff, and produces fresh evidence after resuming. Atlas
-cannot recover private chat state after an abrupt expiry that happened before a
-checkpoint; see [continuity](docs/atlas/continuity.md) for recovery steps.
-
-If you used the no-clone bootstrap, invoke the installed scripts directly:
-
-```sh
-cd /path/to/your/repo
-python .atlas/scripts/atlas_context.py . --task "Continue rate limiting"
-python .atlas/scripts/atlas_evidence.py . --task "Continue rate limiting"
-python .atlas/scripts/atlas_handoff.py . --note "Record the next step"
-```
-
-Before a gated push, deploy, publish, or release, inspect the evidence artifact
-and obtain explicit human approval. The guard verifies a fresh diff-hash marker
-when configured with `--require-evidence`; it does not authorize a release by
-itself.
-
-## What gets installed
+After `atlas init`, use Claude or Codex normally. The generated `CLAUDE.md` and
+`AGENTS.md` instruct the agent to run the bounded lifecycle automatically:
 
 ```text
-AGENTS.md / CLAUDE.md      agent-neutral entry points
-.claude/ / .codex/         agent configuration, rules, and skills
-.agents/                   portable skill source
-.atlas/rules.yml           additive local guard rules
-.atlas/risk-map.yml        changed-path risk mapping
-.atlas/test-map.yml        changed-path test suggestions
-.atlas/scripts/            guard, summaries, context, evidence, handoff, doctor
-.atlas/evals/              installed setup verification
-docs/atlas/                audit, safety, evidence, and workflow documentation
+atlas task start "Add rate limiting" --agent Codex
+# agent reads the Dossier, edits, and runs the project tests
+atlas task finish --agent Codex --test-results tests.log --note "Added rate limiting"
 ```
 
-Generated artifacts stay in the target repository:
+The user reviews `.atlas/evidence/evidence-latest.md` and separately approves
+any commit, push, deploy, publish, or release. ATLAS never performs or approves
+those actions.
+
+## Autonomous task lifecycle
+
+- `atlas task start "task"` finds the Git root, runs readiness checks, writes
+  the Dossier, and records bounded versioned state in `.atlas/task/active.json`.
+- `atlas task status` reports the branch, starting commit, changed-file count,
+  artifact presence, and next action. `--json` provides stable structured data.
+- `atlas task finish` consumes an optional bounded UTF-8 `--test-results` file,
+  generates evidence and a schema-0.1 session record, writes the handoff, and
+  reports missing evidence without claiming unsupported verification.
+- `atlas task resume` reads the latest handoff, refreshes the Dossier, and emits
+  a compact Claude/Codex continuation prompt.
+
+There is no watcher, hidden hook, transcript capture, automatic commit,
+automatic push, or automatic gate approval. A near-limit session may still use
+the explicit non-verifying `atlas handoff --checkpoint` command.
+
+## Native command reference
 
 ```text
+atlas --help / --version
+atlas init [REPO]
+atlas install --recipe base --target REPO   compatibility spelling
+atlas verify [REPO]
+atlas list
+atlas audit [REPO]
+atlas doctor [REPO]
+atlas context [REPO] --task TEXT
+atlas evidence [REPO] --task TEXT --agent NAME
+atlas handoff [REPO] --note TEXT
+atlas update [REPO]
+atlas task start|status|finish|resume
+atlas sessions list|show|timeline
+```
+
+The current repository is the default. Pass a positional repository path on a
+command or place global `--repo PATH` before the command. Source-checkout
+`bin/atlas` and `bin/atlas.ps1` remain thin compatibility shims. The earlier
+`start/check/done` flow remains available for compatibility, but new agent
+instructions use `atlas task ...`.
+
+## Session inspection / future Vigil Phase 0
+
+ATLAS can inspect its existing local `.atlas/sessions/*.json` archive. This is
+the bounded first reader capability described by the Arx architecture; it is
+not a standalone Vigil module and does not make Vigil production-ready.
+
+```text
+atlas sessions list --limit 20
+atlas sessions list --json
+atlas sessions show 2026-07-10T12-00-00Z
+atlas sessions show 2026-07-10T12-00-00Z --json
+atlas sessions timeline --agent Codex --status verified --risk high --limit 20
+```
+
+Readers validate `schemaVersion` before consuming a record. Malformed,
+schema-incomplete, and unsupported future records are reported and never
+silently reinterpreted. List output is newest-first; timeline output is a
+bounded chronology. No dashboard, database, score, LLM summary, live watch, or
+cloud sync is involved.
+
+## Artifacts and privacy
+
+Installation copies ordinary authored files and writes a local lock file:
+
+```text
+AGENTS.md / CLAUDE.md
+.claude/ / .codex/ / .agents/
+.atlas/rules.yml / risk-map.yml / test-map.yml
+.atlas/scripts/ / .atlas/evals/
+.atlas/manifest.lock.json
+.atlas/backups/<timestamp>/
+```
+
+Task output remains in the target repository:
+
+```text
+.atlas/task/active.json
 .atlas/context/atlas-context.md
 .atlas/evidence/evidence-latest.md
 .atlas/sessions/<timestamp>.json
 .atlas/handoff/latest.md
 ```
 
-## Verification and release discipline
+ATLAS uses Git state, local files, YAML/JSON/Markdown, and explicitly supplied
+test output. It does not store chat transcripts, secret values, personal data,
+telemetry, or global cross-repository memory. Uninstalling the Python package
+does not remove repository-local artifacts.
 
-Atlas verifies its installed setup with:
+## Validation and synthetic data
 
-```sh
-python .atlas/evals/verify.py /path/to/your/repo
+The primary dependency-free validation path is:
+
+```text
+python tools/validate.py
+python tools/generate_synthetic_fixtures.py --check
+python -m compileall -q atlas_cli layers/base/.atlas/scripts
 ```
 
-The source repository runs shell fixtures, the setup evaluator, a context-bloat
-check, and fresh-install smoke checks on Ubuntu and Windows. See the
-[release-readiness checklist](docs/atlas/release-readiness.md) for the frozen
-v1 CLI surface and release criteria.
+The generated corpus under `tests/fixtures/synthetic/generated/` is clearly
+labeled, deterministic, schema-checked test data. Synthetic data proves
+mechanical behavior and edge-case handling. It is not real usage, production
+history, dogfood evidence, or proof that a future Arx module exists. The POSIX
+shell and PowerShell regression suites remain in CI for compatibility parity.
 
-Evidence statuses are deliberately factual:
+## Troubleshooting
 
-- `verified` — passing, recognizable output covers every mapped requirement.
-- `partially_verified` — some mapped requirements are supported.
-- `not_verified` — captured output failed, was unusable, or did not support a
-  required test.
-- `missing_evidence` — no usable test output was supplied or discovered.
-
-## Documentation
-
-- [Windows / PowerShell quick start](docs/atlas/windows-quickstart.md)
-- [Evidence gate](docs/atlas/evidence-gate.md)
-- [Claude Code workflow](docs/atlas/claude-workflow.md)
-- [Codex workflow](docs/atlas/codex-workflow.md)
-- [Continuity artifacts](docs/atlas/continuity.md)
-- [Governance files](docs/atlas/governance-files.md)
-- [Safety and security posture](SECURITY.md)
-- [Roadmap](ROADMAP.md)
-- [Contributing](CONTRIBUTING.md)
+- **`atlas` command not found:** activate the Python environment used for
+  installation, ensure its scripts directory is on `PATH`, or run
+  `python -m atlas_cli`.
+- **Wrong Python:** run `python --version`; ATLAS requires Python 3.10+.
+- **Not inside a Git repository:** change to the repository root or pass
+  `--repo PATH`. `atlas init` intentionally rejects non-Git targets.
+- **Malformed session:** run `atlas sessions list`; the warning names the file.
+  Repair or archive it explicitly—ATLAS will not guess its meaning.
+- **Unsupported schema:** upgrade to a reader supporting that version or keep
+  the record for a future ATLAS release.
+- **Stale evidence:** regenerate evidence after the Git diff changes.
+- **Missing tests:** run the mapped commands shown by evidence and provide the
+  captured output to `atlas task finish --test-results PATH`.
 
 ## Security and limitations
 
-Atlas is strongest when the target project is trusted and its hooks are active.
-Codex ignores project configuration in untrusted projects and during Guardian
-review; continuity artifacts still work as plain files, but enforcement does
-not. Read [SECURITY.md](SECURITY.md) before relying on the guard.
+ATLAS is local-first and agent-agnostic, but its hooks are not a security
+boundary. Codex may ignore project configuration in untrusted projects or
+during Guardian review. ATLAS does not run agents, install project
+dependencies, deploy, publish, or infer whether free-form claims are true. Read
+[SECURITY.md](SECURITY.md) and the [evidence-gate documentation](docs/atlas/evidence-gate.md)
+before relying on gated workflows.
 
-The optional bootstrap is a supply-chain boundary: it downloads the Atlas
-source archive but never writes remote content directly into the target. Use a
-tag or commit ref for repeatable installs, inspect the bootstrap, and keep the
-installed files under normal code review.
+Developer/source-checkout instructions live in [CONTRIBUTING.md](CONTRIBUTING.md).
+Additional references: [Windows quick start](docs/atlas/windows-quickstart.md),
+[continuity](docs/atlas/continuity.md), [governance files](docs/atlas/governance-files.md),
+and the [roadmap](ROADMAP.md).
 
 ## License
 

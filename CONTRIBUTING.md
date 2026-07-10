@@ -39,12 +39,18 @@ Atlas stays small on purpose. Before proposing a change, read
 
 ## Before opening a PR
 
-1. Run `bin/atlas verify` against the Atlas repo itself and against a fresh
-   temp install (see `docs/atlas-v0-test-plan.md` for exact commands).
-2. If you touched the guard or installer, run
-   `tests/test_backup_path.sh` to confirm the backup path still works.
-3. Update `CHANGELOG.md` under `[Unreleased]`.
-4. Do not bump version tags or publish releases yourself — see
+1. Create a virtual environment and install the source checkout with
+   `python -m pip install -e .`; also exercise a non-editable `python -m pip
+   install .` package smoke.
+2. Run `python tools/validate.py`, `python
+   tools/generate_synthetic_fixtures.py --check`, the evaluator, bloat checker,
+   and Python compile check. These are the primary cross-platform gates.
+3. Run the preserved POSIX shell regressions when Bash is available and the
+   PowerShell tests on Windows. Never describe an unavailable suite as passed.
+4. If you touched the guard or installer, ensure repeated-install backup
+   coverage and a fresh package-installed `atlas init` both pass.
+5. Update `CHANGELOG.md` under `[Unreleased]`.
+6. Do not bump version tags or publish releases yourself — see
    `docs/github-release-checklist.md`.
 
 ## Reporting issues

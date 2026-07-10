@@ -24,8 +24,9 @@ guardrail. The guard hook blocks `git push`/deploy/publish until this passes.
 3. STOP and wait for the human to approve.
 4. Only after explicit approval, the human (or an approved override) runs the
    command. The guard permits it only once the gate has passed.
-5. After the approved command completes, write the continuation summary:
-   `atlas handoff . --note "<one line: what was done>"`.
+5. If a lifecycle task is active, run `atlas task finish --test-results
+   <bounded-output-file> --note "<one line: what was done>"` and inspect its
+   evidence and handoff. Otherwise use `atlas handoff` directly.
 
 ## Output contract
 - Produce: EVIDENCE BLOCK { diff summary, files changed, test results, risks,

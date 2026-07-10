@@ -1,0 +1,54 @@
+{
+  "agent": {
+    "adapter": "unknown",
+    "name": null
+  },
+  "assumptions": [],
+  "changedFiles": [],
+  "deterministicSeed": 7102026,
+  "evidence": {
+    "missingEvidence": [],
+    "policyViolations": [],
+    "reportPath": "tests/fixtures/synthetic/generated/evidence/agent_unknown.md",
+    "status": "verified",
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "expectedFindings": [
+    "unknown adapter"
+  ],
+  "fixtureId": "agent_unknown",
+  "generatorVersion": "1.0.0",
+  "git": {
+    "branch": "feat/synthetic",
+    "commitAfter": null,
+    "commitBefore": "0000000000000000000000000000000000000000",
+    "dirtyAfter": null,
+    "dirtyBefore": false
+  },
+  "handoff": {
+    "created": false,
+    "path": "tests/fixtures/synthetic/generated/handoffs/agent_unknown.md"
+  },
+  "notes": [
+    "SYNTHETIC FIXTURE; not real usage evidence"
+  ],
+  "repoRoot": "/synthetic/atlas-fixture-repo",
+  "scenario": "agent_unknown",
+  "schemaVersion": "0.1",
+  "sessionId": "2026-01-01T00-00-21Z",
+  "synthetic": true,
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Unknown task"
+  },
+  "tests": {
+    "detectedCommands": [],
+    "missing": [],
+    "required": [],
+    "result": "passed",
+    "status": "verified"
+  },
+  "timestamp": "2026-01-01T00:00:21Z"
+}

@@ -1,0 +1,61 @@
+{
+  "agent": {
+    "adapter": "codex",
+    "name": "Codex"
+  },
+  "assumptions": [],
+  "changedFiles": [
+    {
+      "path": "src/new_name.py",
+      "riskReason": "",
+      "riskTier": "low",
+      "status": "renamed"
+    }
+  ],
+  "deterministicSeed": 7102026,
+  "evidence": {
+    "missingEvidence": [],
+    "policyViolations": [],
+    "reportPath": "tests/fixtures/synthetic/generated/evidence/renamed_file.md",
+    "status": "verified",
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "expectedFindings": [
+    "renamed destination"
+  ],
+  "fixtureId": "renamed_file",
+  "generatorVersion": "1.0.0",
+  "git": {
+    "branch": "feat/synthetic",
+    "commitAfter": null,
+    "commitBefore": "0000000000000000000000000000000000000000",
+    "dirtyAfter": null,
+    "dirtyBefore": true
+  },
+  "handoff": {
+    "created": false,
+    "path": "tests/fixtures/synthetic/generated/handoffs/renamed_file.md"
+  },
+  "notes": [
+    "SYNTHETIC FIXTURE; not real usage evidence"
+  ],
+  "repoRoot": "/synthetic/atlas-fixture-repo",
+  "scenario": "renamed_file",
+  "schemaVersion": "0.1",
+  "sessionId": "2026-01-01T00-00-07Z",
+  "synthetic": true,
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Rename module"
+  },
+  "tests": {
+    "detectedCommands": [],
+    "missing": [],
+    "required": [],
+    "result": "passed",
+    "status": "verified"
+  },
+  "timestamp": "2026-01-01T00:00:07Z"
+}

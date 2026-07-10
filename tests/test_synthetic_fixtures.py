@@ -168,7 +168,8 @@ def case_commands(case):
 def manifest_covers_all_files(cases):
     listed = {c["file"].replace("\\", "/") for c in cases}
     on_disk = set()
-    for root, _dirs, files in os.walk(FIXTURES):
+    for root, dirs, files in os.walk(FIXTURES):
+        dirs[:] = [directory for directory in dirs if directory != "generated"]
         for name in files:
             rel = os.path.relpath(os.path.join(root, name), FIXTURES)
             rel = rel.replace("\\", "/")

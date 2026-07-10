@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-local"
+version = "1.0.0rc2"
+description = "Local-first repository governance, evidence, and continuity CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ATLAS contributors" }]
+dependencies = []
+
+[project.scripts]
+atlas = "atlas_cli.cli:main"
+
+[tool.setuptools]
+packages = ["atlas_cli", "atlas_layer"]
+include-package-data = true
+
+[tool.setuptools.package-dir]
+atlas_layer = "layers/base"
+
+[tool.setuptools.package-data]
+atlas_layer = [
+  "*",
+  ".agents/**/*",
+  ".atlas/*",
+  ".atlas/**/*",
+  ".claude/*",
+  ".claude/**/*",
+  ".codex/*",
+  ".codex/**/*",
+  "docs/**/*",
+]
