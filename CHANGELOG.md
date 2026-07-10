@@ -3,6 +3,38 @@
 All notable changes to Atlas are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] — v1.2.0
+
+### Added
+- **The 3-command flow: `atlas start` / `atlas check` / `atlas done`.**
+  Thin wrappers (`.atlas/scripts/atlas_flow.py`) over the existing full
+  commands: `start "task"` runs doctor + the Dossier and saves the task to
+  `.atlas/.current-task`; `check` auto-detects the test command
+  (npm/pnpm/yarn test or pytest; `--cmd "…"` to override), runs it, and pipes
+  the output into evidence with the saved task; `done` writes the handoff with
+  an auto-generated note from the evidence status. All full commands are
+  unchanged.
+- **In-repo launchers.** Installs now ship `.atlas/atlas.ps1`, `.atlas/atlas`
+  (POSIX), and a root `atlas.ps1` shim into the target repo, so after a
+  no-clone bootstrap you run `.\atlas.ps1 start "task"` from the repo itself —
+  no Atlas clone or long path needed.
+- **Synthetic fixture corpus** (`tests/fixtures/synthetic/`, 31 hand-authored
+  cases + `manifest.json`): runner outputs for six test runners
+  (pass/fail/skip/error/ANSI/empty), git diffs (feature+tests, CI workflow,
+  fake-secret .env, refactor renames, lockfile), schema-0.1 session records
+  (valid, checkpoint, bad schema, corrupt), handoffs (verified, checkpoint,
+  over-cap), and forbidden/gated/safe command lists.
+  `tests/test_synthetic_fixtures.py` (wired into CI) drives every case through
+  the real summarizers, evidence auditor, doctor checks, and guard. Five
+  `known_gap` cases pin current auditor blind spots (pytest collection errors
+  classify as verified; mocha/vitest/unittest/ANSI-colored output never
+  reaches verified) so future auditor changes surface here deliberately.
+
+### Fixed
+- `atlas check` runs plain `pytest` instead of `pytest -q`: quiet mode
+  suppresses the summary banner the evidence auditor uses to recognize the
+  runner, so `-q` output could never reach `verified`.
+
 ## [Unreleased] — v1.1.0
 
 ### Added

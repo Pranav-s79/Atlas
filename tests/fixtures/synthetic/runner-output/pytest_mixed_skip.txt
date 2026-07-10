@@ -1,0 +1,9 @@
+============================= test session starts ==============================
+platform win32 -- Python 3.11.0, pytest-8.2.0, pluggy-1.5.0
+rootdir: C:\dev\provet
+collected 12 items
+
+tests/test_appointments.py ......ss                                      [ 66%]
+tests/test_billing.py ...x                                               [100%]
+
+=================== 9 passed, 2 skipped, 1 xfailed in 1.05s ====================

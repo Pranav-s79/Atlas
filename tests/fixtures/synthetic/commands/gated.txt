@@ -1,0 +1,3 @@
+git push origin main
+firebase deploy --only hosting
+./scripts/release.sh --channel stable

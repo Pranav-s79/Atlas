@@ -35,78 +35,58 @@ The full CLI is `install · verify · list · audit · doctor · context ·
 evidence · handoff · update`. There is no `init`, `trial`, or `dossier`
 subcommand.
 
-## Collecting testing data — the corrected workflow
+## The 3-command flow (the easy path)
 
-### 1. Install Atlas into the target repo
+Two steps: install once, then use three short commands. No clone, no long
+paths, no repeating the task string.
 
-One line, from anywhere (installs into `C:\SideProjects\Provet` here):
+### 1. Install (one line)
 
-```powershell
-iwr https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.ps1 -OutFile "$env:TEMP\atlas-bootstrap.ps1"; & "$env:TEMP\atlas-bootstrap.ps1" -Target C:\SideProjects\Provet
-```
-
-Prefer to clone and review first? Then:
-
-```powershell
-git clone https://github.com/Pranav-s79/Atlas
-.\Atlas\bin\atlas.ps1 install --recipe base --target C:\SideProjects\Provet
-```
-
-### 2. Point the launcher at the repo and check readiness
-
-Everything below runs from **inside the target repo**, so `.` is the repo.
-Set `$Atlas` once to the launcher path in your Atlas checkout.
+Run this **from inside the repo you want Atlas in** — `--target` defaults to the
+current directory, so you don't pass a path at all:
 
 ```powershell
 cd C:\SideProjects\Provet
-$Atlas = "C:\path\to\Atlas\bin\atlas.ps1"   # adjust to where you cloned Atlas
-
-& $Atlas doctor .
+iwr https://raw.githubusercontent.com/Pranav-s79/Atlas/main/bootstrap.ps1 -OutFile "$env:TEMP\atlas-bootstrap.ps1"; & "$env:TEMP\atlas-bootstrap.ps1"
 ```
 
-`doctor` prints a PASS/WARN/FAIL readiness report and a 0–100 score. It never
-blocks; WARNs for a missing README or tests are expected in most repos.
+That drops an `atlas.ps1` launcher into the repo. (Want a different folder?
+Add `-Target C:\some\other\repo`.)
 
-### 3. Build the Dossier for the real task
+### 2. Work the task with three commands
 
 ```powershell
-& $Atlas context . --task "Describe the real task here"
+.\atlas.ps1 start "Add input validation to the report endpoint"
+#   -> runs doctor + builds the Dossier, and remembers the task.
+#      Hand .atlas\context\atlas-context.md to Claude Code / Codex, let it work.
+
+.\atlas.ps1 check
+#   -> auto-detects your test command (npm test / pytest), runs it, and records
+#      evidence using the saved task. No --command / --task / --agent to type.
+
+.\atlas.ps1 done
+#   -> writes the handoff, auto-noting the evidence result.
 ```
 
-Writes `.atlas\context\atlas-context.md` — the compact, read-once context pack.
-Hand **this file** to Claude Code / Codex (see the kickoff prompt below) and let
-the agent do the work.
+That's it. `start` saves the task in `.atlas\.current-task`, so `check` and
+`done` never need it repeated.
 
-### 4. Let the agent work, then audit and capture evidence
+- If auto-detect can't find your tests: `.\atlas.ps1 check --cmd "your test command"`.
+- Override the auto note: `.\atlas.ps1 done "what I actually did"`.
+- Evidence status is factual — `verified` / `partially_verified` /
+  `not_verified` / `missing_evidence`. `check` prints it and `done` repeats it.
 
-After the agent finishes:
+### The full commands still work
 
-```powershell
-& $Atlas audit .
-
-# Capture the real test run as evidence. Run YOUR tests, save the log, pipe it in:
-npm test *>&1 | Tee-Object tests.log        # or: pytest -q > tests.log 2>&1
-Get-Content tests.log | & $Atlas evidence . --task "Describe the real task here" --agent "Claude Code"
-```
-
-`evidence` writes `.atlas\evidence\evidence-latest.md` plus a session record
-under `.atlas\sessions\`. Its status is deliberately factual — `verified`,
-`partially_verified`, `not_verified`, or `missing_evidence`. If you run
-`evidence` **without** piping test output, it records `missing_evidence` rather
-than hanging.
-
-### 5. Write the handoff (the "close/export" step)
+The short commands are just wrappers. The originals are unchanged and still
+available via the same launcher (or `.\.atlas\atlas.ps1`):
 
 ```powershell
-& $Atlas handoff . --note "What was done; what remains"
-```
-
-Writes `.atlas\handoff\latest.md`, which the next session reads on cold start.
-If a session limit is near **before** evidence is ready, write a non-verifying
-checkpoint instead:
-
-```powershell
-& $Atlas handoff . --checkpoint --task "Describe the real task here" --agent "Claude Code" --note "Safe resume point"
+.\atlas.ps1 doctor
+.\atlas.ps1 context --task "…"
+.\atlas.ps1 evidence --command "git push origin main" --task "…" --agent "Claude Code"
+.\atlas.ps1 handoff --note "…"
+.\atlas.ps1 handoff --checkpoint --task "…" --agent "Claude Code" --note "Safe resume point"
 ```
 
 ## Kickoff prompt to give the agent
@@ -122,15 +102,17 @@ atlas-evidence-gate skill and getting human approval.
 ## Notes and gotchas
 
 - **Execution policy.** If PowerShell refuses to run `.ps1` files
-  (`running scripts is disabled on this system`), invoking a specific script by
-  path via the `&` call operator — as shown above — normally still works. If it
-  does not, start a scoped session:
-  `powershell -ExecutionPolicy Bypass -File C:\path\to\Atlas\bin\atlas.ps1 doctor .`
-- **`atlas` shortcut (optional).** To type `atlas` instead of the full path,
-  add a function to your PowerShell profile:
-  `function atlas { & "C:\path\to\Atlas\bin\atlas.ps1" @args }`
-- **Git Bash still works.** The POSIX `bin/atlas` and `bootstrap.sh` are
-  unchanged; run them from Git Bash if you prefer. Both installers produce a
-  byte-identical `.atlas\manifest.lock.json`.
+  (`running scripts is disabled on this system`), invoking the launcher by path
+  via `.\atlas.ps1 …` normally still works. If it does not, run a scoped
+  session: `powershell -ExecutionPolicy Bypass -File .\atlas.ps1 start "task"`.
+- **Git Bash / macOS / Linux.** The same flow works there via the installed
+  `.atlas/atlas` launcher: `sh .atlas/atlas start "task"`, then `check`, `done`.
+  The POSIX `bin/atlas` and `bootstrap.sh` are unchanged; both installers
+  produce a byte-identical `.atlas/manifest.lock.json`.
+- **The saved task** lives in `.atlas/.current-task`. Delete it to reset, or
+  just run `start` again with a new task.
 - **Reproducible installs.** Pass `-Ref refs/tags/vX.Y.Z` to `bootstrap.ps1`
   (or `--ref` to `bootstrap.sh`) to pin a release instead of tracking `main`.
+- **Old command names.** There is no `init`, `trial`, or `dossier` subcommand.
+  `start` replaces "init/trial start", the Dossier is `context` (built by
+  `start`), and `check` + `done` replace "trial close / export".

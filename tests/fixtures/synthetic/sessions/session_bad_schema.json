@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "9.9",
+  "sessionId": "2026-07-08T11-20-40Z",
+  "timestamp": "2026-07-08T11:20:40Z",
+  "repoRoot": "/home/dev/acme-api",
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Record produced by a future Atlas version"
+  },
+  "agent": {
+    "adapter": "none",
+    "name": "atlas check"
+  },
+  "newFieldFromTheFuture": {
+    "shape": "unknown"
+  },
+  "tests": {
+    "status": "verified"
+  },
+  "evidence": {
+    "status": "verified"
+  }
+}

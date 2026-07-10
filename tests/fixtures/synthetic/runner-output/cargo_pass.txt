@@ -1,0 +1,16 @@
+   Compiling telemetry v0.4.2 (/home/dev/telemetry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.31s
+     Running unittests src/lib.rs (target/debug/deps/telemetry-9f2c1a)
+
+running 9 tests
+test ring::tests::wraps_at_capacity ... ok
+test ring::tests::rejects_zero_capacity ... ok
+test codec::tests::round_trips_span ... ok
+test codec::tests::rejects_truncated_frame ... ok
+test sink::tests::flushes_on_interval ... ok
+test sink::tests::drops_after_max_queue ... ok
+test sampler::tests::keeps_error_spans ... ok
+test sampler::tests::respects_rate ... ok
+test sampler::tests::zero_rate_drops_all ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

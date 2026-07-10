@@ -1,0 +1,12 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 2f9a1c3..88b0d17 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -18,7 +18,9 @@ jobs:
+       - uses: actions/checkout@v4
+       - name: Deploy to production
+         run: |
+-          ./scripts/deploy.sh --env prod
++          ./scripts/deploy.sh --env prod --skip-canary
++      - name: Notify
++        run: ./scripts/notify_slack.sh "deployed $GITHUB_SHA"

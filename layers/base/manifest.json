@@ -2,7 +2,7 @@
   "atlasManifestVersion": "1",
   "name": "base",
   "kind": "extension",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "extends": [],
   "provides": {
     "skills": [
@@ -30,7 +30,8 @@
       "atlas_evidence.py",
       "atlas_common.py",
       "atlas_handoff.py",
-      "atlas_update.py"
+      "atlas_update.py",
+      "atlas_flow.py"
     ],
     "instructionFiles": ["CLAUDE.md", "AGENTS.md"],
     "governanceFiles": ["rules.yml", "risk-map.yml", "test-map.yml"],

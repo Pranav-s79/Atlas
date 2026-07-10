@@ -445,6 +445,17 @@ function Cmd-Doctor {
     Invoke-Py -Script (Join-Path $ScriptDir "atlas_doctor.py") -Argv @($target)
 }
 
+# --- short flow: start / check / done ----------------------------------------
+# Thin wrappers over atlas_flow.py. Default the target to cwd and forward the
+# rest of the arguments. `check` may run and read piped test output, so it
+# forwards stdin like `evidence` does.
+function Cmd-Flow {
+    param([string]$Sub, [string[]]$Argv, [switch]$ForwardStdin)
+    $target = (Get-Location).Path
+    $py = @($Sub, $target) + $Argv
+    Invoke-Py -Script (Join-Path $ScriptDir "atlas_flow.py") -Argv $py -ForwardStdin:$ForwardStdin
+}
+
 # --- main --------------------------------------------------------------------
 $script:Py = Find-Python
 
@@ -452,6 +463,11 @@ if (-not $Command) { Cmd-List; exit 0 }
 if ($null -eq $Rest) { $Rest = @() }
 
 switch ($Command) {
+    # short flow
+    "start"    { Cmd-Flow -Sub "start" -Argv $Rest }
+    "check"    { Cmd-Flow -Sub "check" -Argv $Rest -ForwardStdin }
+    "done"     { Cmd-Flow -Sub "done"  -Argv $Rest }
+    # full commands
     "install"  { Cmd-Install  -Argv $Rest }
     "verify"   { Cmd-Verify   -Argv $Rest }
     "list"     { Cmd-List }
@@ -462,7 +478,7 @@ switch ($Command) {
     "handoff"  { Cmd-Passthrough -ScriptName "atlas_handoff.py"  -Argv $Rest }
     "update"   { Cmd-Passthrough -ScriptName "atlas_update.py"   -Argv $Rest -UpdateStyle }
     { $_ -in @("-h", "--help", "help") } {
-        Write-Output "usage: atlas {install --recipe base|verify|list|audit|doctor|context|evidence|handoff|update} [DIR]"
+        Write-Output "usage: atlas {start `"task`"|check|done|install --recipe base|verify|list|audit|doctor|context|evidence|handoff|update} [DIR]"
     }
     default { Die "unknown command: $Command (try: atlas.ps1 --help)" }
 }

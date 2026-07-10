@@ -1,0 +1,94 @@
+# Atlas handoff
+
+- generated: 2026-07-08T17:01:44Z
+- record type: evidence
+
+## Task
+Hand-edited handoff that grew past the cap
+
+## Notes
+- manually appended detail line 01 that should have lived in the evidence artifact instead
+- manually appended detail line 02 that should have lived in the evidence artifact instead
+- manually appended detail line 03 that should have lived in the evidence artifact instead
+- manually appended detail line 04 that should have lived in the evidence artifact instead
+- manually appended detail line 05 that should have lived in the evidence artifact instead
+- manually appended detail line 06 that should have lived in the evidence artifact instead
+- manually appended detail line 07 that should have lived in the evidence artifact instead
+- manually appended detail line 08 that should have lived in the evidence artifact instead
+- manually appended detail line 09 that should have lived in the evidence artifact instead
+- manually appended detail line 10 that should have lived in the evidence artifact instead
+- manually appended detail line 11 that should have lived in the evidence artifact instead
+- manually appended detail line 12 that should have lived in the evidence artifact instead
+- manually appended detail line 13 that should have lived in the evidence artifact instead
+- manually appended detail line 14 that should have lived in the evidence artifact instead
+- manually appended detail line 15 that should have lived in the evidence artifact instead
+- manually appended detail line 16 that should have lived in the evidence artifact instead
+- manually appended detail line 17 that should have lived in the evidence artifact instead
+- manually appended detail line 18 that should have lived in the evidence artifact instead
+- manually appended detail line 19 that should have lived in the evidence artifact instead
+- manually appended detail line 20 that should have lived in the evidence artifact instead
+- manually appended detail line 21 that should have lived in the evidence artifact instead
+- manually appended detail line 22 that should have lived in the evidence artifact instead
+- manually appended detail line 23 that should have lived in the evidence artifact instead
+- manually appended detail line 24 that should have lived in the evidence artifact instead
+- manually appended detail line 25 that should have lived in the evidence artifact instead
+- manually appended detail line 26 that should have lived in the evidence artifact instead
+- manually appended detail line 27 that should have lived in the evidence artifact instead
+- manually appended detail line 28 that should have lived in the evidence artifact instead
+- manually appended detail line 29 that should have lived in the evidence artifact instead
+- manually appended detail line 30 that should have lived in the evidence artifact instead
+- manually appended detail line 31 that should have lived in the evidence artifact instead
+- manually appended detail line 32 that should have lived in the evidence artifact instead
+- manually appended detail line 33 that should have lived in the evidence artifact instead
+- manually appended detail line 34 that should have lived in the evidence artifact instead
+- manually appended detail line 35 that should have lived in the evidence artifact instead
+- manually appended detail line 36 that should have lived in the evidence artifact instead
+- manually appended detail line 37 that should have lived in the evidence artifact instead
+- manually appended detail line 38 that should have lived in the evidence artifact instead
+- manually appended detail line 39 that should have lived in the evidence artifact instead
+- manually appended detail line 40 that should have lived in the evidence artifact instead
+- manually appended detail line 41 that should have lived in the evidence artifact instead
+- manually appended detail line 42 that should have lived in the evidence artifact instead
+- manually appended detail line 43 that should have lived in the evidence artifact instead
+- manually appended detail line 44 that should have lived in the evidence artifact instead
+- manually appended detail line 45 that should have lived in the evidence artifact instead
+- manually appended detail line 46 that should have lived in the evidence artifact instead
+- manually appended detail line 47 that should have lived in the evidence artifact instead
+- manually appended detail line 48 that should have lived in the evidence artifact instead
+- manually appended detail line 49 that should have lived in the evidence artifact instead
+- manually appended detail line 50 that should have lived in the evidence artifact instead
+- manually appended detail line 51 that should have lived in the evidence artifact instead
+- manually appended detail line 52 that should have lived in the evidence artifact instead
+- manually appended detail line 53 that should have lived in the evidence artifact instead
+- manually appended detail line 54 that should have lived in the evidence artifact instead
+- manually appended detail line 55 that should have lived in the evidence artifact instead
+- manually appended detail line 56 that should have lived in the evidence artifact instead
+- manually appended detail line 57 that should have lived in the evidence artifact instead
+- manually appended detail line 58 that should have lived in the evidence artifact instead
+- manually appended detail line 59 that should have lived in the evidence artifact instead
+- manually appended detail line 60 that should have lived in the evidence artifact instead
+- manually appended detail line 61 that should have lived in the evidence artifact instead
+- manually appended detail line 62 that should have lived in the evidence artifact instead
+- manually appended detail line 63 that should have lived in the evidence artifact instead
+- manually appended detail line 64 that should have lived in the evidence artifact instead
+- manually appended detail line 65 that should have lived in the evidence artifact instead
+- manually appended detail line 66 that should have lived in the evidence artifact instead
+- manually appended detail line 67 that should have lived in the evidence artifact instead
+- manually appended detail line 68 that should have lived in the evidence artifact instead
+- manually appended detail line 69 that should have lived in the evidence artifact instead
+- manually appended detail line 70 that should have lived in the evidence artifact instead
+- manually appended detail line 71 that should have lived in the evidence artifact instead
+- manually appended detail line 72 that should have lived in the evidence artifact instead
+- manually appended detail line 73 that should have lived in the evidence artifact instead
+- manually appended detail line 74 that should have lived in the evidence artifact instead
+- manually appended detail line 75 that should have lived in the evidence artifact instead
+- manually appended detail line 76 that should have lived in the evidence artifact instead
+- manually appended detail line 77 that should have lived in the evidence artifact instead
+- manually appended detail line 78 that should have lived in the evidence artifact instead
+- manually appended detail line 79 that should have lived in the evidence artifact instead
+- manually appended detail line 80 that should have lived in the evidence artifact instead
+- manually appended detail line 81 that should have lived in the evidence artifact instead
+- manually appended detail line 82 that should have lived in the evidence artifact instead
+- manually appended detail line 83 that should have lived in the evidence artifact instead
+- manually appended detail line 84 that should have lived in the evidence artifact instead
+- manually appended detail line 85 that should have lived in the evidence artifact instead

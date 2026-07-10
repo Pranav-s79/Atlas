@@ -1,0 +1,4 @@
+?   	github.com/acme/reportd/cmd	[no test files]
+ok  	github.com/acme/reportd/internal/api	0.412s
+ok  	github.com/acme/reportd/internal/store	1.208s
+ok  	github.com/acme/reportd/internal/auth	0.097s

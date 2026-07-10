@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "0.1",
+  "sessionId": "2026-07-06T15-42-11Z",
+  "timestamp": "2026-07-06T15:42:11Z",
+  "repoRoot": "C:\\dev\\acme-api",
+  "task": {
+    "promptPath": null,
+    "source": "manual",
+    "title": "Add rate limiting to the reports API"
+  },
+  "agent": {
+    "adapter": "claude",
+    "name": "Claude Code"
+  },
+  "git": {
+    "branch": "feat/rate-limit",
+    "commitBefore": "8c2f1aa",
+    "commitAfter": null,
+    "dirtyBefore": true,
+    "dirtyAfter": null
+  },
+  "changedFiles": [
+    {
+      "path": "src/api/rate_limit.py",
+      "status": "added",
+      "riskTier": "low",
+      "riskReason": ""
+    },
+    {
+      "path": "tests/test_rate_limit.py",
+      "status": "added",
+      "riskTier": "low",
+      "riskReason": ""
+    },
+    {
+      "path": "pyproject.toml",
+      "status": "modified",
+      "riskTier": "medium",
+      "riskReason": "changes dependency versions or build config"
+    }
+  ],
+  "tests": {
+    "required": [
+      "pytest -q"
+    ],
+    "detectedCommands": [
+      "pytest -q"
+    ],
+    "missing": [],
+    "result": "passed",
+    "status": "verified"
+  },
+  "evidence": {
+    "status": "verified",
+    "reportPath": ".atlas/evidence/evidence-latest.md",
+    "missingEvidence": [],
+    "policyViolations": [],
+    "unsupportedClaims": [],
+    "warnings": []
+  },
+  "handoff": {
+    "created": true,
+    "path": ".atlas/handoff/latest.md"
+  },
+  "assumptions": [],
+  "notes": []
+}

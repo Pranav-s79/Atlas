@@ -1,0 +1,30 @@
+> acme-dashboard@2.4.1 test
+> jest --ci
+
+PASS src/hooks/usePagination.test.ts
+FAIL src/components/ReportTable.test.tsx
+  ● ReportTable › renders totals row when data is grouped
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "total": 1240,
+    +   "total": 1180,
+      }
+
+      45 |     render(<ReportTable rows={grouped} />);
+      46 |     const totals = screen.getByTestId("totals-row");
+    > 47 |     expect(parse(totals)).toEqual({ total: 1240 });
+         |                           ^
+
+  ✕ renders totals row when data is grouped (58 ms)
+  ✓ renders empty state (12 ms)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       2 failed, 22 passed, 24 total
+Snapshots:   0 total
+Time:        6.842 s
+Ran all test suites.

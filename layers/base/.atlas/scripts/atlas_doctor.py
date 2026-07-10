@@ -35,7 +35,8 @@ EXPECTED_SCRIPTS = [
     "guard_precommand.py", "summarize_diff.py", "summarize_logs.py",
     "summarize_tests.py", "check_context_bloat.py", "atlas_yaml_lite.py",
     "atlas_doctor.py", "atlas_context.py", "atlas_evidence.py",
-    "atlas_common.py", "atlas_handoff.py",
+    "atlas_common.py", "atlas_handoff.py", "atlas_update.py",
+    "atlas_flow.py",
 ]
 GOVERNANCE_FILES = ["rules.yml", "risk-map.yml", "test-map.yml"]
 SUPPORTED_SESSION_SCHEMAS = {"0.1"}

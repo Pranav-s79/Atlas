@@ -1,0 +1,5 @@
+git status
+git diff --stat
+pytest -q
+npm test
+ls -la src/

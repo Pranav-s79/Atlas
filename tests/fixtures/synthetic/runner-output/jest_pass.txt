@@ -1,0 +1,12 @@
+> acme-dashboard@2.4.1 test
+> jest --ci
+
+PASS src/components/ReportTable.test.tsx
+PASS src/components/FilterBar.test.tsx
+PASS src/hooks/usePagination.test.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       24 passed, 24 total
+Snapshots:   2 passed, 2 total
+Time:        6.118 s
+Ran all test suites.

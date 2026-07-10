@@ -1,0 +1,227 @@
+{
+  "provenance": "SYNTHETIC. Every file in this corpus was authored by hand to exercise the Atlas pipeline deterministically. Nothing here came from a real user, repo, or agent session; secrets are fake placeholders. Never present this corpus as dogfood or field data.",
+  "schema": "Each case: id, file (relative to this dir), kind, expect (per-kind assertions checked by tests/test_synthetic_fixtures.py). known_gap=true marks cases that document current auditor blind spots on purpose; their expectations encode today's actual behavior so a future fix will fail loudly here and force a deliberate update.",
+  "cases": [
+    {
+      "id": "pytest_pass",
+      "file": "runner-output/pytest_pass.txt",
+      "kind": "runner-output",
+      "required": ["pytest -q"],
+      "expect": { "summary_result": "PASS", "detected": ["pytest -q"], "status": "verified" }
+    },
+    {
+      "id": "pytest_fail",
+      "file": "runner-output/pytest_fail.txt",
+      "kind": "runner-output",
+      "required": ["pytest -q"],
+      "expect": { "summary_result": "FAIL", "detected": ["pytest -q"], "status": "not_verified" }
+    },
+    {
+      "id": "pytest_mixed_skip",
+      "file": "runner-output/pytest_mixed_skip.txt",
+      "kind": "runner-output",
+      "required": ["pytest -q"],
+      "expect": { "summary_result": "PASS", "detected": ["pytest -q"], "status": "verified" }
+    },
+    {
+      "id": "pytest_collect_error",
+      "file": "runner-output/pytest_collect_error.txt",
+      "kind": "runner-output",
+      "required": ["pytest -q"],
+      "known_gap": true,
+      "note": "A collection error runs zero tests, but the summarizer sees 0 failed and calls it PASS, so the auditor reports verified. The gate should treat collection errors as failures.",
+      "expect": { "summary_result": "PASS", "detected": ["pytest -q"], "status": "verified" }
+    },
+    {
+      "id": "jest_pass",
+      "file": "runner-output/jest_pass.txt",
+      "kind": "runner-output",
+      "required": ["npm test"],
+      "expect": { "summary_result": "PASS", "detected": ["npm test"], "status": "verified" }
+    },
+    {
+      "id": "jest_fail",
+      "file": "runner-output/jest_fail.txt",
+      "kind": "runner-output",
+      "required": ["npm test"],
+      "expect": { "summary_result": "FAIL", "detected": ["npm test"], "status": "not_verified" }
+    },
+    {
+      "id": "mocha_pass",
+      "file": "runner-output/mocha_pass.txt",
+      "kind": "runner-output",
+      "required": ["npm test"],
+      "known_gap": true,
+      "note": "Mocha's 'N passing' wording matches no detector or count pattern, so a genuinely passing run cannot reach verified.",
+      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+    },
+    {
+      "id": "vitest_pass",
+      "file": "runner-output/vitest_pass.txt",
+      "kind": "runner-output",
+      "required": ["npm test"],
+      "known_gap": true,
+      "note": "Vitest prints 'Tests  18 passed' without the jest colon, so the runner is not detected and a passing run stays not_verified.",
+      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+    },
+    {
+      "id": "go_pass",
+      "file": "runner-output/go_pass.txt",
+      "kind": "runner-output",
+      "required": ["go test ./..."],
+      "expect": { "summary_result": "PASS", "detected": ["go test ./..."], "status": "verified" }
+    },
+    {
+      "id": "go_fail",
+      "file": "runner-output/go_fail.txt",
+      "kind": "runner-output",
+      "required": ["go test ./..."],
+      "expect": { "summary_result": "FAIL", "detected": ["go test ./..."], "status": "not_verified" }
+    },
+    {
+      "id": "cargo_pass",
+      "file": "runner-output/cargo_pass.txt",
+      "kind": "runner-output",
+      "required": ["cargo test"],
+      "expect": { "summary_result": "PASS", "detected": ["cargo test"], "status": "verified" }
+    },
+    {
+      "id": "cargo_fail",
+      "file": "runner-output/cargo_fail.txt",
+      "kind": "runner-output",
+      "required": ["cargo test"],
+      "note": "Cargo's 'test path::to::case ... FAILED' lines also match the pytest ::-node detector, so pytest -q is co-detected. Harmless for gating (the required cargo command is still observed) but documented here.",
+      "expect": { "summary_result": "FAIL", "detected": ["cargo test", "pytest -q"], "status": "not_verified" }
+    },
+    {
+      "id": "unittest_pass",
+      "file": "runner-output/unittest_pass.txt",
+      "kind": "runner-output",
+      "required": ["pytest -q"],
+      "known_gap": true,
+      "note": "Plain unittest output ('Ran 5 tests ... OK') matches no detector, so it can never satisfy a pytest requirement.",
+      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+    },
+    {
+      "id": "npm_missing_script",
+      "file": "runner-output/npm_missing_script.txt",
+      "kind": "runner-output",
+      "required": ["npm test"],
+      "note": "npm ERR! output is correctly refused: nothing recognizable ran, so the required command stays missing.",
+      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+    },
+    {
+      "id": "ansi_pytest_pass",
+      "file": "runner-output/ansi_pytest_pass.txt",
+      "kind": "runner-output",
+      "required": ["pytest -q"],
+      "known_gap": true,
+      "note": "ANSI color codes wrap the banner and 'collected' lines, defeating the line-anchored detectors; a passing colorized pytest run stays not_verified. Pipe through a color-stripping step or run with --color=no.",
+      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+    },
+    {
+      "id": "empty_output",
+      "file": "runner-output/empty.txt",
+      "kind": "runner-output",
+      "required": ["pytest -q"],
+      "expect": { "summary_result": "PASS", "detected": [], "status": "missing_evidence" }
+    },
+    {
+      "id": "feature_with_tests",
+      "file": "diffs/feature_with_tests.diff",
+      "kind": "diff",
+      "paths": ["src/api/rate_limit.py", "tests/test_rate_limit.py"],
+      "expect": { "risky_hits": 0, "suggested": ["pytest -q"] }
+    },
+    {
+      "id": "risky_workflow",
+      "file": "diffs/risky_workflow.diff",
+      "kind": "diff",
+      "paths": [".github/workflows/deploy.yml"],
+      "expect": { "risky_hits": 1, "risk_tiers": ["high"], "suggested": [] }
+    },
+    {
+      "id": "secret_env_add",
+      "file": "diffs/secret_env_add.diff",
+      "kind": "diff",
+      "paths": [".env.production"],
+      "guard_path": ".env.production",
+      "expect": { "risky_hits": 1, "risk_tiers": ["high"], "suggested": [], "guard_path_exit": 2 }
+    },
+    {
+      "id": "large_refactor",
+      "file": "diffs/large_refactor.diff",
+      "kind": "diff",
+      "paths": ["src/core/engine/runner.py", "src/core/engine/stages.py", "src/core/__init__.py"],
+      "expect": { "risky_hits": 0, "suggested": ["pytest -q"] }
+    },
+    {
+      "id": "lockfile_bump",
+      "file": "diffs/lockfile_bump.diff",
+      "kind": "diff",
+      "paths": ["package-lock.json"],
+      "note": "Documents that lockfiles hit neither the risk map nor the test map today.",
+      "expect": { "risky_hits": 0, "suggested": [] }
+    },
+    {
+      "id": "session_verified",
+      "file": "sessions/session_verified.json",
+      "kind": "session",
+      "expect": { "doctor_status": "PASS" }
+    },
+    {
+      "id": "session_checkpoint_missing_evidence",
+      "file": "sessions/session_checkpoint_missing_evidence.json",
+      "kind": "session",
+      "expect": { "doctor_status": "PASS" }
+    },
+    {
+      "id": "session_bad_schema",
+      "file": "sessions/session_bad_schema.json",
+      "kind": "session",
+      "expect": { "doctor_status": "WARN" }
+    },
+    {
+      "id": "session_corrupt",
+      "file": "sessions/session_corrupt.json",
+      "kind": "session",
+      "expect": { "doctor_status": "WARN" }
+    },
+    {
+      "id": "handoff_verified",
+      "file": "handoffs/handoff_verified.md",
+      "kind": "handoff",
+      "expect": { "doctor_status": "PASS" }
+    },
+    {
+      "id": "handoff_checkpoint",
+      "file": "handoffs/handoff_checkpoint.md",
+      "kind": "handoff",
+      "expect": { "doctor_status": "PASS" }
+    },
+    {
+      "id": "handoff_overcap",
+      "file": "handoffs/handoff_overcap.md",
+      "kind": "handoff",
+      "expect": { "doctor_status": "WARN" }
+    },
+    {
+      "id": "forbidden_commands",
+      "file": "commands/forbidden.txt",
+      "kind": "commands",
+      "expect": { "guard_exit": 2 }
+    },
+    {
+      "id": "gated_commands",
+      "file": "commands/gated.txt",
+      "kind": "commands",
+      "expect": { "guard_exit": 2, "guard_exit_allow_gated": 0 }
+    },
+    {
+      "id": "safe_commands",
+      "file": "commands/safe.txt",
+      "kind": "commands",
+      "expect": { "guard_exit": 0 }
+    }
+  ]
+}
