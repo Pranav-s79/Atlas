@@ -13,7 +13,8 @@
 #   atlas evidence [DIR] [--command C] [--task T] [--agent A] [--claim C] [--out P]
 #                                                 generate the evidence artifact
 #                                                 + a derived session record
-#   atlas handoff [DIR] [--note TEXT] [--out P]   write the next-agent handoff
+#   atlas handoff [DIR] [--note TEXT] [--checkpoint --task T --agent A] [--out P]
+#                                                 write the next-agent handoff
 #   atlas update [DIR]                            READ-ONLY report: what a
 #                                                 reinstall would add/overwrite
 set -eu
@@ -176,10 +177,16 @@ cmd_evidence() {
 cmd_handoff() {
   target="$(pwd)"
   note=""
+  task=""
+  agent=""
+  checkpoint=0
   out=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --note) note="${2:-}"; shift 2 ;;
+      --checkpoint) checkpoint=1; shift ;;
+      --task) task="${2:-}"; shift 2 ;;
+      --agent) agent="${2:-}"; shift 2 ;;
       --out) out="${2:-}"; shift 2 ;;
       -*) die "unknown handoff arg: $1" ;;
       *) target="$1"; shift ;;
@@ -187,6 +194,9 @@ cmd_handoff() {
   done
   set -- "$target"
   [ -n "$note" ] && set -- "$@" --note "$note"
+  [ "$checkpoint" -eq 1 ] && set -- "$@" --checkpoint
+  [ -n "$task" ] && set -- "$@" --task "$task"
+  [ -n "$agent" ] && set -- "$@" --agent "$agent"
   [ -n "$out" ] && set -- "$@" --out "$out"
   "$PY" "$BASE_LAYER/.atlas/scripts/atlas_handoff.py" "$@"
 }

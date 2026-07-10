@@ -30,6 +30,41 @@ no hooks, no telemetry, no daemon.
 atlas handoff . --note "implemented feature X; tests green locally"
 ```
 
+## Planned pause or approaching session limit
+
+When a session is nearing its context or time limit before the work is ready
+for evidence, write a checkpoint before it expires:
+
+```sh
+atlas handoff . --checkpoint --task "add feature X" --agent "Claude Code" \
+  --note "middleware is wired; tests and error paths remain"
+```
+
+This appends a `recordType: checkpoint` session record and replaces the compact
+handoff. It snapshots current Git state, risk/test requirements, task, agent,
+and note, but it deliberately records `missing_evidence` and **does not write
+or refresh an evidence artifact**. A prior artifact must never be treated as
+evidence for unfinished checkpointed work.
+
+The incoming Codex/Claude session runs `atlas context` as usual; the Dossier
+embeds the checkpoint handoff. Resume from Git diff and the stated note, then
+run real tests and `atlas evidence` before the evidence gate.
+
+## Abrupt expiry and recovery
+
+Atlas has no daemon, transcript capture, or live hook. If an agent is stopped
+before it writes a checkpoint, Atlas cannot recover the private conversation
+or infer unrecorded intent. Repository files and Git state still remain.
+
+Recovery is conservative:
+
+1. Read `AGENTS.md` or `CLAUDE.md` and the latest handoff, if any.
+2. Run `atlas context . --task "recover interrupted work"` and inspect
+   `git status` / `git diff`.
+3. Treat old evidence as stale or incomplete until a new evidence run matches
+   the recovered diff. Never assume tests, approval, or completion happened.
+4. Write a checkpoint early in the recovered session if work remains large.
+
 ## Cold-start (the incoming agent)
 
 Read, in order:
@@ -67,6 +102,9 @@ Identical with the roles swapped (`--agent "Codex"`; Claude reads
   for every test-map requirement; `partially_verified`, `not_verified`, and
   `missing_evidence` name the exact remaining evidence gap. A human still
   makes the approval decision; the status is not permission to push.
+- Repeated checkpoints append session records and atomically replace only
+  `handoff/latest.md`. Same-second record suffixes are ordered numerically;
+  an unreadable newest record is skipped in favor of the last valid one.
 
 ## Codex trust-mode limitation (honesty section)
 

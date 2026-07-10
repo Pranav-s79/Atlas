@@ -43,6 +43,11 @@ atlas-evidence-gate skill and getting human approval.
 atlas handoff . --note "<one line: what was done>"
 ```
 
+If Claude Code is approaching a session limit before the tests/evidence step,
+do not claim completion. Write `atlas handoff . --checkpoint --task "<task>"
+--agent "Claude Code" --note "<safe resume point>"`, then let the next session
+cold-start from the Dossier and Git diff.
+
 The next session — Claude Code, Codex, or a human — cold-starts from
 `atlas context`. Full continuity model: `docs/atlas/continuity.md`.
 Codex counterpart: `docs/atlas/codex-workflow.md`.

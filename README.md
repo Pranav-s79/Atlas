@@ -92,6 +92,20 @@ pytest -q | sh "$ATLAS" evidence /path/to/your/repo \
 sh "$ATLAS" handoff /path/to/your/repo --note "Added and tested rate limiting"
 ```
 
+If the session is nearing its limit before tests/evidence are ready, write a
+non-verifying progress checkpoint instead:
+
+```sh
+sh "$ATLAS" handoff /path/to/your/repo --checkpoint \
+  --task "Add rate limiting" --agent "Codex" \
+  --note "Middleware is wired; tests and error paths remain"
+```
+
+The next Claude/Codex session runs `atlas context`, reads the checkpoint
+handoff, inspects Git diff, and produces fresh evidence after resuming. Atlas
+cannot recover private chat state after an abrupt expiry that happened before a
+checkpoint; see [continuity](docs/atlas/continuity.md) for recovery steps.
+
 If you used the no-clone bootstrap, invoke the installed scripts directly:
 
 ```sh

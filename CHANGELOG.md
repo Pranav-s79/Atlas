@@ -3,6 +3,21 @@
 All notable changes to Atlas are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] — v1.1.0
+
+### Added
+- `atlas handoff --checkpoint --task --agent --note`: a manual, append-only
+  progress snapshot for planned pauses or approaching session limits. It is
+  explicitly `missing_evidence` and never refreshes the evidence artifact.
+- `tests/test_session_checkpoints.sh`, wired into CI: Claude checkpoint to
+  Codex cold-start, existing-evidence isolation, repeated checkpoints, and
+  checkpoint-only argument validation.
+
+### Changed
+- Handoff replacement is atomic, so interruption cannot leave a truncated
+  `latest.md` pointer. Same-second checkpoint/evidence record suffixes retain
+  correct newest-record ordering.
+
 ## [Unreleased] — v1.0.0 release candidate
 
 ### Added

@@ -2,7 +2,8 @@
 """Atlas handoff -- writes the compact, agent-neutral continuation summary.
 
 Reads the newest session record (.atlas/sessions/*.json, written by
-atlas_evidence.py) plus rules.yml, and writes .atlas/handoff/latest.md:
+atlas_evidence.py or a manual checkpoint) plus rules.yml, and writes
+.atlas/handoff/latest.md:
 the one file a fresh Claude Code / Codex session (or a human) loads to
 continue the work without chat history. Deterministic: every line is
 traceable to a session-record field, the evidence artifact, or governance
@@ -13,20 +14,39 @@ history lives in .atlas/sessions/. Hard cap: 80 lines.
 
 Usage:
   python atlas_handoff.py [ROOT] [--note "what I did"] [--out PATH]
+  python atlas_handoff.py [ROOT] --checkpoint --task "in-progress task"
+                         [--agent "Codex"] [--note "safe resume point"]
 """
 import argparse
+import datetime
 import json
 import os
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import atlas_common
-import datetime
 
 MAX_LINES = 80
 DEFAULT_OUT = os.path.join(".atlas", "handoff", "latest.md")
+
+
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
+
+
+def adapter_for(agent_name):
+    if not agent_name:
+        return "unknown"
+    low = agent_name.lower()
+    if "claude" in low:
+        return "claude"
+    if "codex" in low:
+        return "codex"
+    return "none"
 
 
 def session_sort_key(name):
@@ -62,6 +82,100 @@ def find_latest_session(root):
     return None, None
 
 
+def write_checkpoint_session(root, task, agent, note):
+    """Append a progress snapshot without creating evidence or claiming tests.
+
+    This is deliberately manual: Atlas has no daemon or live hook that can
+    reliably observe an agent after its context window or process has ended.
+    """
+    timestamp = utc_now()
+    files_with_status = atlas_common.changed_files_with_status(root)
+    files = [path for _status, path in files_with_status]
+    risky, risk_err = atlas_common.risky_paths_hit(root, files)
+    suggested, test_map_err = atlas_common.suggested_tests_hit(root, files)
+
+    risky_by_path = {path: (risk, reason)
+                     for path, risk, reason in risky}
+    changed = []
+    for status, path in files_with_status:
+        tier, reason = ("unknown", "") if risk_err else risky_by_path.get(
+            path, ("low", ""))
+        changed.append({"path": path, "status": status,
+                        "riskTier": tier, "riskReason": reason})
+
+    warnings = ["manual checkpoint: work may be incomplete; no evidence "
+                "artifact was generated"]
+    if risk_err:
+        warnings.append(f"risk classification unavailable: {risk_err}")
+    if test_map_err:
+        warnings.append(f"required-test classification unavailable: {test_map_err}")
+    if not files:
+        warnings.append("no changed files detected at checkpoint time")
+
+    missing_evidence = [
+        "checkpoint created before evidence; run atlas evidence after resuming"
+    ]
+    for command in suggested:
+        missing_evidence.append(
+            f"required test not observed in checkpoint: {command}")
+
+    sessions_dir = os.path.join(root, ".atlas", "sessions")
+    os.makedirs(sessions_dir, exist_ok=True)
+    stamp = timestamp.replace(":", "-")
+    suffix = 1
+    while True:
+        session_id = stamp if suffix == 1 else f"{stamp}-{suffix}"
+        path = os.path.join(sessions_dir, session_id + ".json")
+        record = {
+            "schemaVersion": "0.1",
+            "recordType": "checkpoint",
+            "sessionId": session_id,
+            "timestamp": timestamp,
+            "repoRoot": os.path.abspath(root).replace("\\", "/"),
+            "git": {
+                "branch": atlas_common.git_branch(root),
+                "commitBefore": atlas_common.git_head_sha(root),
+                "commitAfter": None,
+                "dirtyBefore": bool(files_with_status),
+                "dirtyAfter": None,
+            },
+            "task": {
+                "title": task,
+                "source": "manual" if task else "unknown",
+                "promptPath": None,
+            },
+            "agent": {"name": agent, "adapter": adapter_for(agent)},
+            "changedFiles": changed,
+            "tests": {
+                "detectedCommands": [],
+                "required": list(suggested),
+                "missing": list(suggested),
+                "status": "missing_evidence",
+                "result": "unknown",
+            },
+            "evidence": {
+                "status": "missing_evidence",
+                "reportPath": None,
+                "warnings": warnings,
+                "missingEvidence": missing_evidence,
+                "policyViolations": [],
+                "unsupportedClaims": [],
+            },
+            "handoff": {"path": ".atlas/handoff/latest.md",
+                        "created": os.path.exists(os.path.join(
+                            root, ".atlas", "handoff", "latest.md"))},
+            "assumptions": [],
+            "notes": [note] if note else [],
+        }
+        try:
+            with open(path, "x", encoding="utf-8") as handle:
+                json.dump(record, handle, indent=2, sort_keys=True)
+                handle.write("\n")
+            return path
+        except FileExistsError:
+            suffix += 1
+
+
 def approval_required_lines(root, cap=4):
     data, err = atlas_common.load_yaml_governance(root, "rules.yml")
     if err or not isinstance(data, dict):
@@ -83,7 +197,10 @@ def _capped(items, cap):
     return shown, extra
 
 
-def next_recommended(missing_tests, risky_lines):
+def next_recommended(missing_tests, risky_lines, record_type="evidence"):
+    if record_type == "checkpoint":
+        return ("Resume the incomplete task, review git diff and this checkpoint, "
+                "then run atlas evidence with real test output before any gate.")
     if missing_tests:
         return (f"Run: {missing_tests[0]}, pipe the output into "
                 "`atlas evidence` to refresh the artifact, then proceed to "
@@ -96,9 +213,9 @@ def next_recommended(missing_tests, risky_lines):
 
 
 def build_handoff(root, session, session_name, note):
-    now = datetime.datetime.now(datetime.timezone.utc).strftime(
-        "%Y-%m-%dT%H:%M:%SZ")
+    now = utc_now()
     s = session or {}
+    record_type = s.get("recordType", "evidence")
     git = s.get("git") or {}
     task = (s.get("task") or {}).get("title")
     agent = (s.get("agent") or {}).get("name")
@@ -108,7 +225,7 @@ def build_handoff(root, session, session_name, note):
     missing_tests = tests.get("missing") or []
     missing_evidence = evidence.get("missingEvidence") or []
     warnings = evidence.get("warnings") or []
-    report_path = evidence.get("reportPath") or ".atlas/evidence/evidence-latest.md"
+    report_path = evidence.get("reportPath")
     no_session = "(no session record found -- run atlas evidence first)"
 
     out = []
@@ -116,6 +233,7 @@ def build_handoff(root, session, session_name, note):
     out.append("")
     out.append(f"- generated: {now}")
     out.append(f"- session: {session_name or '(none)'}")
+    out.append(f"- record type: {record_type}")
     out.append("")
     out.append("## Task")
     out.append(task or ("(not recorded)" if session else no_session))
@@ -124,7 +242,11 @@ def build_handoff(root, session, session_name, note):
     out.append(agent or "(not recorded)")
     out.append("")
     out.append("## Completed")
-    out.append(note or "(no note provided)")
+    if record_type == "checkpoint":
+        out.append(note or "(checkpoint only -- work may be incomplete)")
+        out.append("This is a progress snapshot, not a completion or verification claim.")
+    else:
+        out.append(note or "(no note provided)")
     out.append("")
 
     out.append("## Files changed")
@@ -144,9 +266,12 @@ def build_handoff(root, session, session_name, note):
     out.append("")
 
     out.append("## Evidence")
-    present = os.path.exists(os.path.join(root, report_path))
-    out.append(f"- artifact: {report_path} "
-               f"({'present' if present else 'missing'})")
+    if report_path:
+        present = os.path.exists(os.path.join(root, report_path))
+        out.append(f"- artifact: {report_path} "
+                   f"({'present' if present else 'missing'})")
+    else:
+        out.append("- artifact: not generated for this checkpoint")
     out.append(f"- evidence status: {evidence.get('status', 'unknown')}")
     out.append(f"- tests: {tests.get('status', 'unknown')}")
     out.append("")
@@ -178,7 +303,7 @@ def build_handoff(root, session, session_name, note):
     out.append("")
 
     out.append("## Next recommended task")
-    out.append(next_recommended(missing_tests, risky_lines))
+    out.append(next_recommended(missing_tests, risky_lines, record_type))
     out.append("")
 
     out.append("## Do not do next")
@@ -191,7 +316,8 @@ def build_handoff(root, session, session_name, note):
     out.append("## Read first")
     out.append("- AGENTS.md (Codex) or CLAUDE.md (Claude Code)")
     out.append("- .atlas/context/atlas-context.md (regenerate: atlas context)")
-    out.append(f"- {report_path}")
+    if report_path:
+        out.append(f"- {report_path}")
     for c in changed[:3]:
         out.append(f"- `{c.get('path', '?')}`")
     out.append("")
@@ -208,9 +334,12 @@ def build_handoff(root, session, session_name, note):
     out.append("## Continuation prompt")
     out.append("```")
     out.append("Read AGENTS.md (or CLAUDE.md), then .atlas/handoff/latest.md")
-    out.append(f"and {report_path}.")
+    if report_path:
+        out.append(f"and {report_path}.")
+    else:
+        out.append("This is a checkpoint: inspect git diff before relying on any prior evidence.")
     out.append(f"Previous task: {task or '(not recorded)'}.")
-    out.append(f"Next: {next_recommended(missing_tests, risky_lines)}")
+    out.append(f"Next: {next_recommended(missing_tests, risky_lines, record_type)}")
     out.append("Do not push/deploy/publish without a fresh evidence artifact.")
     out.append("```")
     return out
@@ -222,10 +351,34 @@ def truncate(lines, max_lines):
     return lines[:max_lines], True
 
 
+def write_handoff(path, content):
+    """Atomically replace the latest pointer so interruption cannot truncate it."""
+    directory = os.path.dirname(path)
+    os.makedirs(directory, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=".latest-", suffix=".tmp", dir=directory,
+                                     text=True)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+        os.replace(temporary, path)
+    except OSError:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("root", nargs="?", default=os.getcwd())
     ap.add_argument("--note", default=None)
+    ap.add_argument("--checkpoint", action="store_true",
+                    help="snapshot incomplete work without generating evidence")
+    ap.add_argument("--task", default=None,
+                    help="in-progress task title (only with --checkpoint)")
+    ap.add_argument("--agent", default=None,
+                    help="current agent name (only with --checkpoint)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -233,7 +386,13 @@ def main():
     if not os.path.isdir(root):
         print(f"atlas handoff: not a directory: {root}", file=sys.stderr)
         return 2
+    if not args.checkpoint and (args.task or args.agent):
+        ap.error("--task and --agent require --checkpoint")
 
+    if args.checkpoint:
+        checkpoint_path = write_checkpoint_session(root, args.task, args.agent,
+                                                   args.note)
+        print(f"atlas handoff: wrote checkpoint session {checkpoint_path}")
     session, session_name = find_latest_session(root)
     lines = build_handoff(root, session, session_name, args.note)
     lines, truncated = truncate(lines, MAX_LINES)
@@ -246,9 +405,7 @@ def main():
     out_path = args.out or os.path.join(root, DEFAULT_OUT)
     if not os.path.isabs(out_path):
         out_path = os.path.join(root, out_path)
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as fh:
-        fh.write(content)
+    write_handoff(out_path, content)
 
     print(f"atlas handoff: wrote {out_path} ({len(lines)} lines)")
     return 0

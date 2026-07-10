@@ -140,6 +140,10 @@ jobs:
         shell: bash
         run: bash tests/test_curl_bootstrap.sh "${RUNNER_TEMP}/atlas-ci-curl-bootstrap"
 
+      - name: Session-limit checkpoints (Claude/Codex cold-start continuity)
+        shell: bash
+        run: bash tests/test_session_checkpoints.sh "${RUNNER_TEMP}/atlas-ci-checkpoints"
+
       - name: Context bloat checker against the Atlas repo
         shell: bash
         run: |
