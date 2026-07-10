@@ -36,7 +36,11 @@ try {
         if ($PipedText -and $PipedText.Trim()) {
             $PipedText | & $Python -m atlas_cli._powershell_bridge $ArgumentFile
         } else {
-            & $Python -m atlas_cli._powershell_bridge $ArgumentFile
+            # Pipe an empty pipeline instead of inheriting this shell's stdin:
+            # an inherited handle that never closes makes the CLI's stdin read
+            # block forever under CI/automation. The empty pipe closes at once
+            # (PowerShell may emit only a UTF-8 BOM, which the CLI strips).
+            @() | & $Python -m atlas_cli._powershell_bridge $ArgumentFile
         }
         exit $LASTEXITCODE
     } finally {

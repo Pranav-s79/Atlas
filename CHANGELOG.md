@@ -5,6 +5,18 @@ All notable changes to Atlas are recorded here. Format loosely follows
 
 ## [Unreleased] — v1.0.0-rc.2
 
+### Fixed
+- **PowerShell shims no longer block or corrupt evidence under automation.**
+  The source (`bin/atlas.ps1`) and installed (`.atlas/atlas.ps1`) shims now
+  give the native CLI a closed empty pipe instead of inheriting a stdin
+  handle that may never close (CI, harnesses, nested shells), which made
+  `atlas evidence` block forever on `sys.stdin.read()`. The CLI additionally
+  strips the BOM preamble PowerShell emits for empty pipelines — in both its
+  utf-8 (U+FEFF) and cp1252 (`\xef\xbb\xbf`) decodings — so a no-input run
+  records `missing_evidence` instead of treating three BOM bytes as test
+  output. The installed shim also fails with an actionable message when the
+  ATLAS Python package is not installed instead of a raw import error.
+
 ### Added
 - **Native Python package and console command.** `pyproject.toml` installs the
   dependency-free `atlas` entry point; `python -m atlas_cli` is the module

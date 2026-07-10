@@ -154,6 +154,16 @@ def _stdin_text() -> str | None:
     if sys.stdin.isatty():
         return None
     value = sys.stdin.read()
+    # PowerShell emits a UTF-8 BOM preamble when a pipeline closes with no
+    # objects, so an intentionally empty pipe arrives as the bytes EF BB BF.
+    # Depending on the stdin encoding those decode either as U+FEFF (utf-8)
+    # or as the mojibake "\xef\xbb\xbf" (cp1252/latin-1). Strip both before
+    # deciding whether real test output was piped; str.strip() treats
+    # neither form as whitespace.
+    for bom in ("\ufeff", "\xef\xbb\xbf"):
+        if value.startswith(bom):
+            value = value[len(bom):]
+            break
     return value if value.strip() else None
 
 

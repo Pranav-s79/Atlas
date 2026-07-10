@@ -21,6 +21,15 @@ foreach ($Candidate in @("python", "py", "python3")) {
 }
 if (-not $Python) { Write-Error "atlas: no working Python 3 found"; exit 1 }
 
+& $Python -c "import atlas_cli" *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Error ("atlas: the ATLAS Python package is not installed for $Python. " +
+        "Install it once with: python -m pip install <path-to-Atlas-checkout> " +
+        "(or pipx install <path>). The copied scripts in .atlas/scripts/ can " +
+        "still be run directly with Python if you prefer not to install.")
+    exit 1
+}
+
 $ArgumentFile = [System.IO.Path]::GetTempFileName()
 $AtlasArguments = @($Command) + @($Rest) | Where-Object { $null -ne $_ -and $_ -ne "" }
 $Forwarded = @("--repo", $Repo) + @($AtlasArguments)
@@ -31,7 +40,11 @@ try {
     if ($PipedText -and $PipedText.Trim()) {
         $PipedText | & $Python -m atlas_cli._powershell_bridge $ArgumentFile
     } else {
-        & $Python -m atlas_cli._powershell_bridge $ArgumentFile
+        # Pipe an empty pipeline instead of inheriting this shell's stdin: an
+        # inherited handle that never closes makes the CLI's stdin read block
+        # forever under CI/automation. The empty pipe closes at once
+        # (PowerShell may emit only a UTF-8 BOM, which the CLI strips).
+        @() | & $Python -m atlas_cli._powershell_bridge $ArgumentFile
     }
     exit $LASTEXITCODE
 } finally {
