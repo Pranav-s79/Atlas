@@ -14,25 +14,24 @@ and continue from a handoff without relying on chat memory.
 
 ## Quick start
 
-Install the native Python CLI once. Python 3.10 or newer is required; Bash,
-curl, a daemon, and a cloud account are not.
-
-```powershell
-# Windows PowerShell or Command Prompt
-python -m pip install .
-cd C:\path\to\your\repo
-atlas init
-```
+Install the native Python CLI once — no manual clone, Bash, curl, daemon, or
+cloud account. Python 3.10+ and Git are the only requirements.
 
 ```sh
-# Linux or macOS
-python3 -m pip install .
-cd /path/to/your/repo
-atlas init
+python -m pip install git+https://github.com/Pranav-s79/Atlas
 ```
 
-`pipx install .` is also supported. Install from a reviewed checkout or fixed
-release source. ATLAS is not published to PyPI by this repository change.
+> The package name **`atlas-local`** is reserved for this project; once the
+> owner publishes the prepared release, the canonical command becomes
+> `python -m pip install atlas-local` (or `pipx install atlas-local`). See
+> [the release runbook](https://github.com/Pranav-s79/Atlas/blob/main/docs/atlas/pypi-release.md).
+
+Then, once per repository:
+
+```sh
+cd path/to/your/repo
+atlas init
+```
 
 After `atlas init`, use Claude or Codex normally. The generated `CLAUDE.md` and
 `AGENTS.md` instruct the agent to run the bounded lifecycle automatically:
@@ -46,6 +45,26 @@ atlas task finish --agent Codex --test-results tests.log --note "Added rate limi
 The user reviews `.atlas/evidence/evidence-latest.md` and separately approves
 any commit, push, deploy, publish, or release. ATLAS never performs or approves
 those actions.
+
+## How a task flows
+
+```mermaid
+flowchart LR
+    A[You: prompt Claude or Codex] --> B[Agent: atlas task start]
+    B --> C[Dossier written<br/>.atlas/context/]
+    C --> D[Agent edits code<br/>runs project tests]
+    D --> E[Agent: atlas task finish<br/>--test-results tests.log]
+    E --> F[Evidence + session record<br/>+ handoff written]
+    F --> G{You review evidence}
+    G -->|approve| H[You commit / push]
+    G -->|more work| I[Next agent: atlas task resume]
+    I --> C
+```
+
+Every box writes or reads bounded repository files — no chat memory, no
+background process. Either agent can resume the other's work from the handoff
+(`atlas task resume`), which is how a Claude session continues Codex work and
+vice versa.
 
 ## Autonomous task lifecycle
 
@@ -132,8 +151,17 @@ Task output remains in the target repository:
 
 ATLAS uses Git state, local files, YAML/JSON/Markdown, and explicitly supplied
 test output. It does not store chat transcripts, secret values, personal data,
-telemetry, or global cross-repository memory. Uninstalling the Python package
-does not remove repository-local artifacts.
+telemetry, or global cross-repository memory.
+
+**Updating:** upgrade the package (`pip install --upgrade ...`), then run
+`atlas update` in a repo for a read-only report of what a reinstall would
+change; apply it with `atlas init` (overwritten files are backed up under
+`.atlas/backups/<timestamp>/`).
+
+**Removing:** `python -m pip uninstall atlas-local` removes only the CLI.
+Repository-local artifacts are ordinary files you own; delete `.atlas/`,
+`.claude/`, `.codex/`, `.agents/`, `AGENTS.md`, and `CLAUDE.md` yourself if
+you want them gone.
 
 ## Validation and synthetic data
 
@@ -173,13 +201,23 @@ ATLAS is local-first and agent-agnostic, but its hooks are not a security
 boundary. Codex may ignore project configuration in untrusted projects or
 during Guardian review. ATLAS does not run agents, install project
 dependencies, deploy, publish, or infer whether free-form claims are true. Read
-[SECURITY.md](SECURITY.md) and the [evidence-gate documentation](docs/atlas/evidence-gate.md)
+[SECURITY.md](https://github.com/Pranav-s79/Atlas/blob/main/SECURITY.md) and the
+[evidence-gate documentation](https://github.com/Pranav-s79/Atlas/blob/main/docs/atlas/evidence-gate.md)
 before relying on gated workflows.
 
-Developer/source-checkout instructions live in [CONTRIBUTING.md](CONTRIBUTING.md).
-Additional references: [Windows quick start](docs/atlas/windows-quickstart.md),
-[continuity](docs/atlas/continuity.md), [governance files](docs/atlas/governance-files.md),
-and the [roadmap](ROADMAP.md).
+Developer/source-checkout instructions live in
+[CONTRIBUTING.md](https://github.com/Pranav-s79/Atlas/blob/main/CONTRIBUTING.md).
+Additional references:
+[Windows quick start](https://github.com/Pranav-s79/Atlas/blob/main/docs/atlas/windows-quickstart.md),
+[continuity](https://github.com/Pranav-s79/Atlas/blob/main/docs/atlas/continuity.md),
+[governance files](https://github.com/Pranav-s79/Atlas/blob/main/docs/atlas/governance-files.md),
+the [roadmap](https://github.com/Pranav-s79/Atlas/blob/main/ROADMAP.md), and the
+[changelog](https://github.com/Pranav-s79/Atlas/blob/main/CHANGELOG.md) for the
+latest shipped capabilities.
+
+ATLAS is the first module of the [Arx ecosystem](https://github.com/Pranav-s79/Arx);
+future modules (Vigil, AgentLab, and others) remain documentation-only until
+their documented preconditions are met.
 
 ## License
 
