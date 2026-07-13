@@ -5,12 +5,40 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "atlas-local"
 version = "1.0.0rc2"
-description = "Local-first repository governance, evidence, and continuity CLI"
+description = "Local-first repository governance, evidence, and continuity CLI for Claude Code and Codex"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "ATLAS contributors" }]
 dependencies = []
+keywords = [
+  "agent",
+  "claude-code",
+  "codex",
+  "evidence",
+  "governance",
+  "handoff",
+  "local-first",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/Pranav-s79/Atlas"
+Repository = "https://github.com/Pranav-s79/Atlas"
+Issues = "https://github.com/Pranav-s79/Atlas/issues"
+Changelog = "https://github.com/Pranav-s79/Atlas/blob/main/CHANGELOG.md"
 
 [project.scripts]
 atlas = "atlas_cli.cli:main"
@@ -34,3 +62,8 @@ atlas_layer = [
   ".codex/**/*",
   "docs/**/*",
 ]
+
+[tool.setuptools.exclude-package-data]
+# Local build artifacts must never ship in the wheel; the runtime installer
+# (atlas_cli/installer.py) also skips them as defense in depth.
+"*" = ["**/__pycache__/**", "**/*.pyc", "__pycache__/*", "*.pyc"]

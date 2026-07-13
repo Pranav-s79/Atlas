@@ -34,8 +34,11 @@ jobs:
         # without it, and tools/package_smoke.py builds with
         # --no-build-isolation, which needs the backend importable.
         run: |
-          python -m pip install --upgrade setuptools
+          python -m pip install --upgrade setuptools build twine
           python -m pip install -e .
+
+      - name: Distribution build and content check (wheel + sdist)
+        run: python tools/package_build_check.py --outdir ci-dist
 
       - name: Native cross-platform command and lifecycle validation
         run: python tools/validate.py

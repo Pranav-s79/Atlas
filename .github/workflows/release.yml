@@ -1,0 +1,92 @@
+name: Release
+
+# Builds, validates, and publishes the atlas-local package.
+#
+#   - workflow_dispatch  -> publish to TestPyPI (rehearsal)
+#   - tag push v*        -> publish to production PyPI
+#
+# Publishing uses PyPI Trusted Publishing (OIDC): no API tokens or secrets
+# are stored in the repository. Before the first run, the owner must register
+# this repository + workflow as a trusted publisher for the `atlas-local`
+# project on https://test.pypi.org and https://pypi.org (see
+# docs/atlas/pypi-release.md). Until then, publish steps fail with a clear
+# OIDC error and nothing is uploaded.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and validate distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tooling
+        run: python -m pip install --upgrade setuptools build twine
+
+      - name: Build and verify wheel + sdist contents
+        run: python tools/package_build_check.py --outdir dist
+
+      - name: Smoke-test the built wheel in a clean environment
+        run: |
+          python -m venv smoke
+          smoke/bin/pip install --disable-pip-version-check dist/atlas_local-*.whl
+          smoke/bin/atlas --version
+          smoke/bin/atlas --help > /dev/null
+          mkdir demo && cd demo
+          git init -q .
+          git config user.email ci@atlas.invalid
+          git config user.name "ATLAS Release CI"
+          ../smoke/bin/atlas init
+          test -f .atlas/manifest.lock.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+
+  publish-testpypi:
+    name: publish to TestPyPI (manual rehearsal)
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/atlas-local
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    name: publish to PyPI (tag)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/atlas-local
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
