@@ -5,6 +5,23 @@ All notable changes to Atlas are recorded here. Format loosely follows
 
 ## [Unreleased] — v1.0.0-rc.2
 
+### Added
+- **PyPI release readiness.** The `atlas-local` name is verified available on
+  PyPI and TestPyPI; `pyproject.toml` gains URLs, classifiers, keywords, and a
+  build-artifact exclusion so `__pycache__`/`.pyc` files can never ship in the
+  wheel. `tools/package_build_check.py` builds the sdist + wheel, asserts the
+  full layer payload (including the `.atlas/.claude/.codex/.agents`
+  dot-directories), rejects leaked dev files, and runs `twine check`; CI runs
+  it on every push. `.github/workflows/release.yml` publishes via PyPI Trusted
+  Publishing — manual dispatch to TestPyPI, version tags to production — after
+  rebuilding, re-verifying contents, and smoke-installing the wheel. No
+  publication occurs without the owner's one-time trusted-publisher
+  registration and tag push (runbook: `docs/atlas/pypi-release.md`).
+- README leads with a no-clone install (`pip install git+…`, exercised in a
+  clean venv), a Mermaid task-flow diagram, update/removal behavior, and the
+  Arx ecosystem link; `docs/atlas/release-readiness.md` now describes the
+  actual shipped CLI surface instead of the superseded shell-only freeze.
+
 ### Fixed
 - **PowerShell shims no longer block or corrupt evidence under automation.**
   The source (`bin/atlas.ps1`) and installed (`.atlas/atlas.ps1`) shims now
