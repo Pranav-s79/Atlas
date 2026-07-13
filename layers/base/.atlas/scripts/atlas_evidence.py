@@ -86,10 +86,22 @@ def test_evidence(root, stdin_test_output):
     return None, None, None
 
 
+# ANSI escape sequences (CSI colors/cursor moves and two-character escapes)
+# as emitted by colorized runners. Detection patterns are line-anchored, so a
+# color code wrapping a banner line would otherwise hide the runner entirely.
+ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-Z\\-_]")
+
+
+def strip_ansi(text):
+    """Remove ANSI escape sequences so detection sees the plain text."""
+    return ANSI_ESCAPE_RE.sub("", text) if text else text
+
+
 def detected_test_commands(raw_output):
     """Infer only well-known runner commands from captured output."""
     if not raw_output:
         return []
+    raw_output = strip_ansi(raw_output)
     commands = set()
     if (re.search(r"^=+ .* (?:passed|failed|error|errors) .* =+$", raw_output,
                   re.MULTILINE | re.IGNORECASE)
@@ -100,13 +112,27 @@ def detected_test_commands(raw_output):
         commands.add("pytest -q")
     if (re.search(r"^Tests:\s+", raw_output, re.MULTILINE | re.IGNORECASE)
             or re.search(r"^Ran all test suites", raw_output,
-                         re.MULTILINE | re.IGNORECASE)):
+                         re.MULTILINE | re.IGNORECASE)
+            # mocha: "  14 passing (230ms)" / "  2 failing"
+            or re.search(r"^\s*\d+\s+(?:passing|failing)\b", raw_output,
+                         re.MULTILINE)
+            # vitest: "Tests  18 passed (18)" / "Test Files  3 passed (3)"
+            # (two-plus spaces, no colon, unlike jest's "Tests:")
+            or re.search(r"^\s*Test(?:s| Files)\s{2,}\d+\s+(?:passed|failed)\b",
+                         raw_output, re.MULTILINE)):
         commands.add("npm test")
     if (re.search(r"^ok\s+\S+", raw_output, re.MULTILINE)
             or re.search(r"^--- FAIL:", raw_output, re.MULTILINE)):
         commands.add("go test ./...")
     if re.search(r"^test result:\s", raw_output, re.MULTILINE | re.IGNORECASE):
         commands.add("cargo test")
+    # unittest: "Ran 5 tests in 0.003s" followed by "OK" or "FAILED (...)".
+    # Informational: it satisfies a requirement only if the repo's test map
+    # actually requires `python -m unittest`; unittest output never proves a
+    # pytest run.
+    if (re.search(r"^Ran \d+ tests? in\b", raw_output, re.MULTILINE)
+            and re.search(r"^(?:OK\b|FAILED\s*\()", raw_output, re.MULTILINE)):
+        commands.add("python -m unittest")
     return sorted(commands)
 
 

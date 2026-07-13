@@ -15,11 +15,17 @@ import sys
 
 FAIL_NAME_PATTERNS = [
     re.compile(r"^FAILED\s+(\S+)"),                     # pytest
+    re.compile(r"^ERROR\s+(\S+)"),                      # pytest collection error
     re.compile(r"^\s*✕\s+(.+)$"),                       # jest
     re.compile(r"^\s*✗\s+(.+)$"),
     re.compile(r"^--- FAIL:\s+(\S+)"),                  # go test
     re.compile(r"^test\s+(\S+)\s+\.\.\.\s+FAILED"),     # cargo test
 ]
+
+# pytest reports collection/setup problems as "N error(s)" in the summary
+# banner. A run that errored ran zero (or fewer) tests and must never
+# summarize as PASS, or the evidence gate would verify a broken run.
+ERROR_COUNT_RE = re.compile(r"(\d+)\s+errors?\b", re.I)
 
 # Aggregate count patterns, tried in order; first that matches wins.
 COUNT_PATTERNS = [
@@ -35,8 +41,13 @@ COUNT_PATTERNS = [
 ]
 
 
+ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-Z\\-_]")
+
+
 def main():
-    text = sys.stdin.read()
+    # Colorized runners wrap the very lines the count patterns anchor on;
+    # strip ANSI escapes so colored and plain output summarize identically.
+    text = ANSI_ESCAPE_RE.sub("", sys.stdin.read())
     lines = text.splitlines()
 
     failing = []
@@ -65,6 +76,38 @@ def main():
     if passed is None:
         # go test fallback: count "ok" package lines
         passed = sum(1 for l in lines if re.match(r"^ok\s+", l))
+
+    # mocha reports "N passing" / "M failing" on separate lines, which the
+    # combined count patterns above cannot capture.
+    if passed == 0:
+        passing_match = re.search(r"(\d+)\s+passing\b", text)
+        if passing_match:
+            passed = int(passing_match.group(1))
+    if failed == 0:
+        failing_match = re.search(r"(\d+)\s+failing\b", text)
+        if failing_match:
+            failed = int(failing_match.group(1))
+
+    # unittest: "Ran N tests in ..." then "OK" or "FAILED (failures=X, errors=Y)".
+    if passed == 0 and failed == 0:
+        ran = re.search(r"^Ran (\d+) tests? in\b", text, re.MULTILINE)
+        if ran:
+            fail_detail = re.search(r"^FAILED\s*\((.*?)\)", text, re.MULTILINE)
+            if fail_detail:
+                counts = [int(n) for n in
+                          re.findall(r"(?:failures|errors)=(\d+)",
+                                     fail_detail.group(1))]
+                failed = sum(counts) or 1
+                passed = max(0, int(ran.group(1)) - failed)
+            elif re.search(r"^OK\b", text, re.MULTILINE):
+                passed = int(ran.group(1))
+
+    # Errors (e.g. pytest collection failures) count as failures when no
+    # failure was otherwise detected, so an errored run cannot PASS.
+    if failed == 0:
+        error_match = ERROR_COUNT_RE.search(text)
+        if error_match:
+            failed = int(error_match.group(1))
 
     status = "PASS" if failed == 0 else "FAIL"
     print("TEST SUMMARY")

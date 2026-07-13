@@ -1,0 +1,23 @@
+...F..E
+======================================================================
+ERROR: test_export_handles_unicode (tests.test_export.ExportTests.test_export_handles_unicode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev/acme-api/tests/test_export.py", line 44, in test_export_handles_unicode
+    result = export_rows(rows, encoding="latin-1")
+  File "/home/dev/acme-api/src/export.py", line 19, in export_rows
+    return "\n".join(r.encode(encoding).decode(encoding) for r in rows)
+UnicodeEncodeError: 'latin-1' codec can't encode character '✓' in position 4
+
+======================================================================
+FAIL: test_export_orders_columns (tests.test_export.ExportTests.test_export_orders_columns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev/acme-api/tests/test_export.py", line 31, in test_export_orders_columns
+    self.assertEqual(header, ["id", "name", "total"])
+AssertionError: Lists differ: ['name', 'id', 'total'] != ['id', 'name', 'total']
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.021s
+
+FAILED (failures=1, errors=1)
