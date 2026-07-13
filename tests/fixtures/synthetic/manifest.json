@@ -35,9 +35,8 @@
       "file": "runner-output/pytest_collect_error.txt",
       "kind": "runner-output",
       "required": ["pytest -q"],
-      "known_gap": true,
-      "note": "A collection error runs zero tests, but the summarizer sees 0 failed and calls it PASS, so the auditor reports verified. The gate should treat collection errors as failures.",
-      "expect": { "summary_result": "PASS", "detected": ["pytest -q"], "status": "verified" }
+      "note": "Was the dangerous known gap: a collection error ran zero tests but summarized as PASS 0/0, so the auditor reported verified. The summarizer now counts pytest ERROR lines and 'N error(s)' banners as failures, so an errored run can never verify.",
+      "expect": { "summary_result": "FAIL", "detected": ["pytest -q"], "status": "not_verified" }
     },
     {
       "id": "jest_pass",
@@ -58,18 +57,24 @@
       "file": "runner-output/mocha_pass.txt",
       "kind": "runner-output",
       "required": ["npm test"],
-      "known_gap": true,
-      "note": "Mocha's 'N passing' wording matches no detector or count pattern, so a genuinely passing run cannot reach verified.",
-      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+      "note": "Was a known gap: mocha's 'N passing' wording matched no detector. The auditor now recognizes mocha's passing/failing lines as npm test, and the summarizer counts them.",
+      "expect": { "summary_result": "PASS", "detected": ["npm test"], "status": "verified" }
+    },
+    {
+      "id": "mocha_fail",
+      "file": "runner-output/mocha_fail.txt",
+      "kind": "runner-output",
+      "required": ["npm test"],
+      "note": "Cross-check for the mocha detector: a failing mocha run is detected as npm test but must classify FAIL / not_verified.",
+      "expect": { "summary_result": "FAIL", "detected": ["npm test"], "status": "not_verified" }
     },
     {
       "id": "vitest_pass",
       "file": "runner-output/vitest_pass.txt",
       "kind": "runner-output",
       "required": ["npm test"],
-      "known_gap": true,
-      "note": "Vitest prints 'Tests  18 passed' without the jest colon, so the runner is not detected and a passing run stays not_verified.",
-      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+      "note": "Was a known gap: vitest prints 'Tests  18 passed' without the jest colon. The auditor now recognizes the colon-less two-space form as npm test.",
+      "expect": { "summary_result": "PASS", "detected": ["npm test"], "status": "verified" }
     },
     {
       "id": "go_pass",
@@ -105,9 +110,24 @@
       "file": "runner-output/unittest_pass.txt",
       "kind": "runner-output",
       "required": ["pytest -q"],
-      "known_gap": true,
-      "note": "Plain unittest output ('Ran 5 tests ... OK') matches no detector, so it can never satisfy a pytest requirement.",
-      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+      "note": "unittest output is now detected informationally as python -m unittest, but it still cannot satisfy a pytest requirement -- that mismatch is intended honesty, not a gap.",
+      "expect": { "summary_result": "PASS", "detected": ["python -m unittest"], "status": "not_verified" }
+    },
+    {
+      "id": "unittest_pass_when_required",
+      "file": "runner-output/unittest_pass.txt",
+      "kind": "runner-output",
+      "required": ["python -m unittest"],
+      "note": "Cross-check: the same passing unittest output verifies when the repo's test map actually requires python -m unittest.",
+      "expect": { "summary_result": "PASS", "detected": ["python -m unittest"], "status": "verified" }
+    },
+    {
+      "id": "unittest_fail",
+      "file": "runner-output/unittest_fail.txt",
+      "kind": "runner-output",
+      "required": ["python -m unittest"],
+      "note": "Cross-check: FAILED (failures=1, errors=1) counts as 2 failures and can never verify.",
+      "expect": { "summary_result": "FAIL", "detected": ["python -m unittest"], "status": "not_verified" }
     },
     {
       "id": "npm_missing_script",
@@ -122,9 +142,8 @@
       "file": "runner-output/ansi_pytest_pass.txt",
       "kind": "runner-output",
       "required": ["pytest -q"],
-      "known_gap": true,
-      "note": "ANSI color codes wrap the banner and 'collected' lines, defeating the line-anchored detectors; a passing colorized pytest run stays not_verified. Pipe through a color-stripping step or run with --color=no.",
-      "expect": { "summary_result": "PASS", "detected": [], "status": "not_verified" }
+      "note": "Was a known gap: ANSI color codes wrapping the banner lines defeated the line-anchored detectors. The auditor and summarizer now strip ANSI escapes before matching, so colorized passing pytest output verifies like plain output.",
+      "expect": { "summary_result": "PASS", "detected": ["pytest -q"], "status": "verified" }
     },
     {
       "id": "empty_output",

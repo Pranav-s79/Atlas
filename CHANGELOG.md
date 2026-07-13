@@ -6,6 +6,21 @@ All notable changes to Atlas are recorded here. Format loosely follows
 ## [Unreleased] — v1.0.0-rc.2
 
 ### Added
+- **All five documented evidence-auditor blind spots are closed.** ANSI-colored
+  output is stripped before detection; pytest collection errors summarize as
+  FAIL and can never verify (previously PASS 0/0 → verified); mocha and vitest
+  output is detected as `npm test` with correct counts; unittest output is
+  detected informationally as `python -m unittest` (it verifies only when the
+  test map actually requires it — it still never satisfies a pytest
+  requirement). The synthetic corpus grew from 31 to 34 cases / 136 assertions
+  (new `mocha_fail`, `unittest_fail`, `unittest_pass_when_required`
+  cross-checks) and now carries **zero `known_gap` cases**.
+- **`atlas task checkpoint --note "<safe resume point>"`.** Lifecycle-integrated
+  session-limit/milestone checkpoint: task title and agent come from the
+  active-task state so a near-limit agent retypes nothing; the task stays
+  active, the derived session is an explicit `missing_evidence` checkpoint,
+  and nothing is ever claimed verified. Shipped agent instructions
+  (CLAUDE.md/AGENTS.md) now point at it.
 - **PyPI release readiness.** The `atlas-local` name is verified available on
   PyPI and TestPyPI; `pyproject.toml` gains URLs, classifiers, keywords, and a
   build-artifact exclusion so `__pycache__`/`.pyc` files can never ship in the

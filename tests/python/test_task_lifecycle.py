@@ -135,6 +135,71 @@ class TaskLifecycleTests(RepoTestCase):
             2,
         )
 
+    def test_checkpoint_preserves_active_state_and_never_verifies(self) -> None:
+        self.add_source_commit()
+        self.init_atlas()
+
+        # Without an active task the checkpoint refuses.
+        refused = atlas(
+            ["task", "checkpoint", "--note", "resume at parser"], cwd=self.repo
+        )
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("no active task", refused.stdout + refused.stderr)
+
+        started = atlas(
+            ["task", "start", "Stream the exporter", "--agent", "Codex"],
+            cwd=self.repo,
+        )
+        self.assertEqual(started.returncode, 0, started.stdout + started.stderr)
+
+        # Oversized note is bounded out.
+        oversized = atlas(
+            ["task", "checkpoint", "--note", "x" * 2_001], cwd=self.repo
+        )
+        self.assertEqual(oversized.returncode, 2, oversized.stdout + oversized.stderr)
+
+        # Happy path: agent falls back to the active task's recorded agent.
+        checkpoint = atlas(
+            ["task", "checkpoint", "--note", "resume at src/export.py writer loop"],
+            cwd=self.repo,
+        )
+        self.assertEqual(
+            checkpoint.returncode, 0, checkpoint.stdout + checkpoint.stderr
+        )
+        self.assertIn("NOT verified", checkpoint.stdout)
+        self.assertIn("Codex", checkpoint.stdout)
+
+        # The handoff exists, the derived session is an explicit checkpoint
+        # with missing evidence, and the task is STILL active.
+        handoff = self.repo / ".atlas" / "handoff" / "latest.md"
+        self.assertTrue(handoff.is_file())
+        self.assertIn("checkpoint", handoff.read_text(encoding="utf-8").lower())
+        sessions = sorted((self.repo / ".atlas" / "sessions").glob("*.json"))
+        self.assertTrue(sessions)
+        record = json.loads(sessions[-1].read_text(encoding="utf-8"))
+        self.assertEqual(record.get("recordType"), "checkpoint")
+        self.assertEqual(
+            (record.get("evidence") or {}).get("status"), "missing_evidence"
+        )
+        state = json.loads(
+            (self.repo / ".atlas" / "task" / "active.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(state["status"], "active")
+
+        # Resume picks the checkpoint up.
+        resumed = atlas(["task", "resume"], cwd=self.repo)
+        self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+        self.assertIn("Stream the exporter", resumed.stdout)
+
+        # A task started without an agent cannot checkpoint agentlessly.
+        finish = atlas(["task", "finish", "--agent", "Codex"], cwd=self.repo)
+        self.assertEqual(finish.returncode, 0, finish.stdout + finish.stderr)
+        restarted = atlas(["task", "start", "Follow-up task"], cwd=self.repo)
+        self.assertEqual(restarted.returncode, 0, restarted.stdout + restarted.stderr)
+        agentless = atlas(["task", "checkpoint", "--note", "pause"], cwd=self.repo)
+        self.assertEqual(agentless.returncode, 2, agentless.stdout + agentless.stderr)
+        self.assertIn("--agent", agentless.stdout + agentless.stderr)
+
     def test_finish_rejects_missing_and_unbounded_test_results(self) -> None:
         self._start_source_task()
         missing = atlas(

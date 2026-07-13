@@ -62,7 +62,8 @@ remain pending until the branch is pushed.
 | `evidence` | Passing/missing/stale/risk cases pass | Missing directory and stale gate fail | evidence + session | Pass | Pass | native commands/git edges + auditor/gate shell tests |
 | `handoff` | Cold, evidence, checkpoint pass | Missing directory / invalid flags fail | handoff | Pass | Pass | native commands + handoff/checkpoint shell tests |
 | `update` | Identical install returns 0 | Drift returns 1; non-install returns 2; no writes | none | Pass | Pass | native commands + update shell test |
-| `task start/status/finish/resume` | Three end-to-end scenarios pass | Missing install/state/handoff, duplicate task, unbounded inputs rejected | active task + Dossier + evidence + session + handoff | Pass | CI pending | 6 native lifecycle tests |
+| `task start/status/finish/resume` | Three end-to-end scenarios pass | Missing install/state/handoff, duplicate task, unbounded inputs rejected | active task + Dossier + evidence + session + handoff | Pass | CI pending | 7 native lifecycle tests |
+| `task checkpoint` | Active-task checkpoint writes checkpoint session + handoff; task stays active; resume continues | No active task, missing/oversized note, no recorded agent rejected | checkpoint session + handoff latest | Pass | CI pending | native checkpoint test + session-checkpoint shell suite |
 | `sessions list/show/timeline` | Empty/one/many, filters, stable JSON, collision order pass | Malformed/future/missing fields and invalid limits reported | none | Pass | CI pending | 6 native reader tests + generated corpus |
 | compatibility `start/check/done` | All three execute through shared primitives | Missing task/repo rejected | evidence + session + handoff | Pass | CI pending | native compatibility test |
 
