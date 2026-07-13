@@ -49,9 +49,10 @@ of asking the user to reconstruct chat history.
 ATLAS lifecycle commands never commit, push, approve a gate, suppress missing
 evidence, or start a background process. Commit and push remain separate human
 decisions.
-If a context/session limit is near before evidence is ready, write an explicit
-non-verifying checkpoint instead: `atlas handoff . --checkpoint --task
-"<task>" --agent "Claude Code" --note "<safe resume point>"`.
+If a context/session limit is near before evidence is ready — or you reach a
+meaningful milestone mid-task — write an explicit non-verifying checkpoint:
+`atlas task checkpoint --note "<safe resume point>"` (task and agent come from
+the active task; the task stays active and is never claimed verified).
 
 ## Verify the setup
 Run `python .atlas/evals/verify.py` (or `atlas verify`) to prove the guardrails

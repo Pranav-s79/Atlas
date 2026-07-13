@@ -286,6 +286,61 @@ def finish(
     return 0
 
 
+def checkpoint(root: Path, *, note: str, agent: str | None) -> int:
+    """Write a non-verifying session-limit checkpoint for the active task.
+
+    Composes the existing `atlas handoff --checkpoint` primitive, filling the
+    task title (and agent, when recorded) from the active-task state so a
+    near-limit agent never retypes them. The task stays active: a checkpoint
+    is a pause with a safe resume point, not a completion, and it never
+    claims verification.
+    """
+    note = (note or "").strip()
+    if not note:
+        print("atlas task checkpoint: --note with a safe resume point is required")
+        return 2
+    if len(note) > MAX_NOTE_CHARACTERS:
+        print(
+            f"atlas task checkpoint: note exceeds {MAX_NOTE_CHARACTERS} characters"
+        )
+        return 2
+    if agent and len(agent) > MAX_AGENT_CHARACTERS:
+        print(f"atlas task checkpoint: agent exceeds {MAX_AGENT_CHARACTERS} characters")
+        return 2
+    state = read_state(root)
+    if not state or state.get("status") != "active":
+        print("atlas task checkpoint: no active task; run `atlas task start` first")
+        return 2
+    effective_agent = agent or state.get("requestedAgent")
+    if not effective_agent:
+        print(
+            "atlas task checkpoint: no agent recorded on the active task; "
+            "pass --agent (e.g. --agent \"Claude Code\")"
+        )
+        return 2
+
+    handoff = runtime.execute_script(
+        "atlas_handoff.py",
+        [
+            str(root),
+            "--checkpoint",
+            "--task", str(state["taskTitle"]),
+            "--agent", str(effective_agent),
+            "--note", note,
+        ],
+        cwd=root,
+    )
+    runtime.print_process(handoff)
+    if handoff.returncode != 0:
+        return handoff.returncode
+    print("ATLAS TASK CHECKPOINT")
+    print(f"  task: {state['taskTitle']} (still active)")
+    print(f"  agent: {effective_agent}")
+    print("  handoff: .atlas/handoff/latest.md (checkpoint, NOT verified)")
+    print("  resume with: atlas task resume")
+    return 0
+
+
 def resume(root: Path) -> int:
     handoff = root / ".atlas" / "handoff" / "latest.md"
     if not handoff.is_file():

@@ -231,6 +231,10 @@ def _command_task_finish(args: argparse.Namespace) -> int:
     )
 
 
+def _command_task_checkpoint(args: argparse.Namespace) -> int:
+    return task.checkpoint(_git_repo(args), note=args.note, agent=args.agent)
+
+
 def _command_task_resume(args: argparse.Namespace) -> int:
     return task.resume(_git_repo(args))
 
@@ -339,6 +343,16 @@ def build_parser() -> argparse.ArgumentParser:
     task_finish.add_argument("--note")
     task_finish.add_argument("--test-results")
     task_finish.set_defaults(handler=_command_task_finish)
+    task_checkpoint = task_subparsers.add_parser(
+        "checkpoint",
+        help="write a non-verifying session-limit checkpoint for the active task",
+    )
+    task_checkpoint.add_argument("path", nargs="?")
+    task_checkpoint.add_argument(
+        "--note", required=True, help="safe resume point for the next session"
+    )
+    task_checkpoint.add_argument("--agent")
+    task_checkpoint.set_defaults(handler=_command_task_checkpoint)
     task_resume = task_subparsers.add_parser("resume", help="refresh continuation context")
     task_resume.add_argument("path", nargs="?")
     task_resume.set_defaults(handler=_command_task_resume)
